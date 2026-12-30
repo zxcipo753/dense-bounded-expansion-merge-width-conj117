@@ -2,7 +2,7 @@
   "title": "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThis revision gives a three-step comparison for previous resolutions, a construction without class parameters and a single-graph guarantee in terms of flip-width at an explicit larger radius. It bounds the number of simultaneous transitions and flip-game rounds as the width or color budget varies. Half-graphs give matching orders of growth.",
+  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThe Stage-1 Lean 4 development proves the two-map and dimension bounds, the three-step rectangle lemma and the proposition on symmetric defaults. The width estimate uses explicit growth and landmark hypotheses. The general projection argument, landmark construction and cubic running time remain outside the formal proof.",
   "keywords": [
     "structural graph theory",
     "merge-width",
@@ -32,6 +32,18 @@
       "scheme": "url",
       "relation": "isSupplementedBy",
       "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25786679",
+      "scheme": "doi",
+      "relation": "isVersionOf",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25788096",
+      "scheme": "doi",
+      "relation": "isNewVersionOf",
+      "resource_type": "publication-preprint"
     }
   ]
 }

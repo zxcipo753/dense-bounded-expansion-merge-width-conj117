@@ -1587,13 +1587,28 @@ The width and running-time bounds
 come from the proofs. The program favors direct enumeration over
 the data structures used for the time analysis.
 
+\section*{Formalization}
+
+The accompanying Lean 4 development proves Lemmas~\ref{lem:maps},
+\ref{lem:dim} and~\ref{lem:rectangle} and
+Proposition~\ref{prop:defaults}. For the rectangle algorithm it counts
+row starts, bucket insertions and comparisons. The time bound assumes
+constant-time access to matrix entries.
+
+The development also derives the width bound from the growth and
+landmark hypotheses and proves the two half-graph lower bounds.
+Seven numbered results remain open in Lean, including
+Theorem~\ref{thm:main}. In particular, the positive-dimensional
+projection argument, the construction of the landmark sets and
+the cubic running time are proved only in the text.
+
 \section*{Author contributions and use of AI}
 
 Qian Peng and Peiwei Wu conceived the research program, shaped
-the mathematical framework and proof strategy, and take responsibility
-for the content of the paper. AI assistants (Antigravity and Codex)
-contributed to proof exploration, verification scripting, and
-manuscript drafting.
+the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope,
+and take responsibility for the content of the paper.
+AI assistants (Antigravity and Codex) contributed to proof exploration,
+verification scripting, Lean 4 formalization, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \raggedright

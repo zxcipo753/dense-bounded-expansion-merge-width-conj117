@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "Please cite the accompanying article for the mathematical results and this release for the verification code."
+message: "Please cite the accompanying preprint for the mathematical results and this release for the verification code."
 type: software
 title: "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction"
 authors:
@@ -10,12 +10,13 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.2"
+version: "1.0.3"
+doi: "10.5281/zenodo.25786679"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117"
 license: "CC-BY-4.0"
 preferred-citation:
-  type: article
+  type: unpublished
   title: "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction"
   authors:
     - family-names: "Peng"
@@ -26,4 +27,21 @@ preferred-citation:
       given-names: "Peiwei"
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25786679"
   url: "https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117"
+references:
+  - type: unpublished
+    title: "Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions"
+    authors:
+      - family-names: "Peng"
+        given-names: "Qian"
+        email: "qianpeng@student.unimelb.edu.au"
+        orcid: "https://orcid.org/0009-0009-2486-2485"
+      - family-names: "Wu"
+        given-names: "Peiwei"
+        orcid: "https://orcid.org/0009-0008-3096-1669"
+    year: 2026
+    month: 12
+    version: "1.0.1"
+    doi: "10.5281/zenodo.25788096"

@@ -1,11 +1,11 @@
 # A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction
 
 **Qian Peng and Peiwei Wu**  
-December 30, 2026 · [Manuscript source](main.tex) · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
+December 30, 2026 · [Zenodo collection](https://doi.org/10.5281/zenodo.25786679) · [Manuscript source](main.tex) · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
 
 Correspondence goes to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
 
-The [earlier public version](https://doi.org/10.5281/zenodo.25788096) appeared under the title *Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions*.
+The [earlier public version (1.0.1)](https://doi.org/10.5281/zenodo.25788096) appeared under the title *Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions*.
 
 ## Result
 
@@ -15,7 +15,13 @@ For every fixed first-order transduction without copying, consider all graphs $F
 
 For a translinear class the previous [Theorem 9.2](https://arxiv.org/abs/2611.06804v1) gave width $O_{\mathcal C,r}(\log^{12r+4} n)$. Section 7 discusses the related [linear trace argument](https://github.com/Dugongue/MathProofs/tree/main/SeeseBalance) and the [public proof relating the flip game and merge-width](https://lefttosolve.com/p/arxiv-2502.18065). The density-to-sequence proof in Sections 1–6 includes the combinatorial estimates it uses.
 
-## Changes in the expanded manuscript
+## Lean 4 companion
+
+The Stage-1 archive `MergeWidth-lean4-stage1-v103.tar.gz` accompanies the 1.0.3 candidate. The formal proofs cover four of the eleven numbered results. Lemmas 1 and 2 give the two-map and dimension estimates. Lemma 5 proves the three-step rule and counts row starts, bucket insertions and comparisons under constant-time table access. Proposition 2 gives symmetric defaults from the local landmark conditions.
+
+Seven results remain open in Lean. Theorem 1 is among them. The formal width estimate assumes growth and suitable landmark sets. The positive-dimensional grouped projection argument, the construction of those sets and the cubic word-RAM bound still rely on the paper. Both half-graph lower bounds are formalized, while the resource upper bounds in Theorem 2 remain open. The archive's `SCOPE.md` lists the hypotheses and gaps for each result.
+
+## Construction and bounds
 
 The grouped projection proof now deletes one column at a time. Landmark samples are selected greedily. Each past resolution is witnessed by at most three current disagreements, replacing the earlier bound of fifteen. The width estimate is
 
@@ -34,7 +40,7 @@ More precisely, $1+\lceil\log_b n\rceil$ steps suffice with width $O_{\mathcal C
 Run [verify.py](verify.py) from this directory with Python 3.8 or later, assertions enabled, and the standard library.
 
 ~~~sh
-OMP_NUM_THREADS=1 python3 -B -W error verify.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -IB -W error verify.py
 ~~~
 
 A successful run ends with `PASS all finite controls`. The program uses direct enumeration and a fixed seed for sampled graphs.
@@ -48,8 +54,8 @@ The script does not implement the optimized data structures of Section 6. The ge
 
 ## Citation and license
 
-[CITATION.cff](CITATION.cff) contains the software citation and a preferred article citation. The [archive metadata](.zenodo.json) describes the manuscript. The license is [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+[CITATION.cff](CITATION.cff) contains the software citation and a preferred preprint citation. The [archive metadata](.zenodo.json) describes the manuscript. The license is [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
 ## Author contributions and use of AI
 
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
