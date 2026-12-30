@@ -1,16 +1,15 @@
 """Deterministic finite checks for main.tex, using only the standard library.
 
-The first block adapts the staged pilot. All data and procedures are local to
-this file. Bounds for arbitrary orders are proved in the accompanying text.
+Bounds for arbitrary orders are proved in the accompanying text.
 """
 from collections import Counter
 from fractions import Fraction
-from math import comb
 from random import Random
 from functools import lru_cache
 from itertools import combinations, product
 
-assert __debug__
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled.")
 N = 4
 V = tuple(range(N))
 pairs = tuple(combinations(V, 2))
@@ -143,9 +142,9 @@ def history_controls():
     assert widths(start, mask, 1) == 2 and widths(start, 0, 1) == 1
     # Re-choosing a default can erase a mandatory earlier exception.
     E = 1
-    p = (3, 12)
+    p = (1, 4, 10)
     prior = 1 << pairs.index((0, 3))
-    assert admissible(E, p, prior)
+    assert prior in minimal(E, p, 0) and admissible(E, p, prior)
     assert all(x & prior for x in minimal(E, (15,), prior))
     assert any(not x & prior for x in minimal(E, (15,), 0))
 
@@ -220,41 +219,30 @@ def subsets(bits):
 
 
 def check_maps():
-    # Every pair of maps on three original vertices, including all overlaps.
-    # Then use disjoint witnesses for all edges of a complete 3 by 3 example.
     maps = list(product(range(3), repeat=3))
-    dense = tuple(product(range(3), range(3, 6)))
     cases = [(a, b) for a in maps for b in maps]
-    cases += [(tuple(range(6)) + tuple(i for i, j in dense),
-               tuple(range(6)) + tuple(j for i, j in dense))]
-    top = 0
+    # Both orientations of each edge on the same three branch vertices.
+    arcs = [(i, j) for i in range(3) for j in range(3) if i != j]
+    cases.append((tuple(i for i, j in arcs), tuple(j for i, j in arcs)))
+    cases.append((tuple(range(3)) + tuple(i for i, j in arcs),
+                  tuple(range(3)) + tuple(j for i, j in arcs)))
+    doubled = False
     for f, g in cases:
         U, Z = set(f), set(g)
         witness = {(f[v], g[v]): v for v in range(len(f))}
         good = [(a, b, v) for (a, b), v in witness.items()
                 if v not in U | Z and a != b]
-        assert len(witness) - len(good) <= 2 * (len(U) + len(Z))
-        cuts = []
-        for left in subsets(sum(1 << z for z in U | Z)):
-            cuts.append([(a, b, v) for a, b, v in good
-                         if left >> a & 1 and not left >> b & 1])
-        assert 4 * sum(map(len, cuts)) == len(good) * len(cuts)
-        keep = max(cuts, key=len)
-        top = max(top, len(keep))
-        L = {a for a, b, v in keep}
-        R = {b for a, b, v in keep}
-        W = {v for a, b, v in keep}
-        assert L.isdisjoint(R) and (L | R).isdisjoint(W)
-        # Decode without using the list of triples.
-        inc = {(v, z) for v in W for z in L | R
-               if (z in L and z == f[v]) or (z in R and z == g[v])}
-        spaces = [{a for w, a in inc if w == v} for v in W]
+        assert len(witness) - len(good) <= len(U) + len(Z)
+        keep = {frozenset((a, b)): v for a, b, v in good}
+        assert len(good) <= 2*len(keep)
+        doubled |= len(good) == 2*len(keep) > 0
+        W = set(keep.values())
+        assert W.isdisjoint(U | Z)
+        spaces = [{a for a in U | Z if f[v] == a or g[v] == a} for v in W]
         assert all(len(q) == 2 for q in spaces)
         assert all(len(p & q) < 2 for p, q in combinations(spaces, 2))
-        minor = {(a, b) for a in L for b in R
-                 if any((v, a) in inc and (v, b) in inc for v in W)}
-        assert minor == {(a, b) for a, b, v in keep}
-    assert top == 9
+        assert set(map(frozenset, spaces)) == set(keep)
+    assert doubled
     # Lemma 2, choosing columns that are themselves possible row witnesses.
     for order in (2, 3, 4):
         columns = set(range(order))
@@ -284,7 +272,9 @@ def check_projection():
         u = sum(pop(a) for a in adj.values()) // 2
         edge_total += u
         assert u <= e * len(rows)
-        sum_kept = 0
+        # Exact center probabilities with denominator (8e)^|rows|.
+        den = 8*max(1, e)
+        weighted = 0
         for centers in subsets(family):
             grouped = {}
             for x in indices(family ^ centers):
@@ -299,8 +289,8 @@ def check_projection():
             for (bit, change), group in grouped.items():
                 assert vc(group, 7) < e
                 assert all((x ^ change) in rows for x in group)
-                sum_kept += len(group)
-        assert sum_kept * (1 << (4 * e + 2)) >= u * (1 << len(rows))
+                weighted += len(group) * (den-1)**(len(rows)-pop(centers))
+        assert 32*e*weighted >= u*den**len(rows)
         sizes = [len({x & b for x in rows}) for b in cube]
         edges = []
         for b in cube:
@@ -313,38 +303,35 @@ def check_projection():
             edges.append(a)
         table.append((sizes, edges))
     assert edge_total == 12 * 64
-    # Check polynomial coefficients of p g'(p) and the deletion expression.
-    # Multiplying by p after differentiation preserves each monomial degree.
-    powers = [[0] * 4 for _ in cube]
-    for b in cube:
-        a = pop(b)
-        for j in range(4 - a):
-            powers[b][a+j] = (-1) ** j * comb(3-a, j)
+    # Actual total loss of the truncated sum and a minimum-loss deletion.
+    # Count edges separately from projected family sizes.
+    costs = []
     for sizes, edges in table:
+        row = []
         for h in range(1, 9):
             g = [max(x-h, 0) for x in sizes]
-            drops = [sum(g[b]-g[b ^ (1 << z)] for z in indices(b))
-                     for b in cube]
-            assert all(0 <= drops[b] <= edges[b] * (sizes[b] > h)
-                       for b in cube)
-            for j in range(4):
-                assert sum((j*g[b]-drops[b])*powers[b][j] for b in cube) == 0
-    # Summing these identities is exact for groups. Test the threshold on
-    # every pair of families with the least integral incidence cap D.
-    for f in cube_families:
-        for g in cube_families:
-            sizes, other, merged = table[f][0], table[g][0], table[f | g][0]
             for b in range(1, 8):
-                a, c, total = sizes[b], other[b], merged[b]
-                cap = max(1, (a+c+total+1)//(total+2))
-                active = int(a > 2*cap) + int(c > 2*cap)
-                assert active <= total
-    # Witness for loss after removing the active-key cutoff.
-    assert sum(Fraction(1, j) for j in range(1, 65)) > 4
-    print('OK map extraction, 256 cube families, 65536 grouped pairs, exact derivative')
+                drops = [g[b]-g[b ^ (1 << z)] for z in indices(b)]
+                assert min(drops) >= 0
+                assert sum(drops) <= edges[b] * (sizes[b] > h)
+            if h == 2:
+                row = g
+        costs.append(row)
+    for f, g in product(range(256), repeat=2):
+        phi = [x+y for x, y in zip(costs[f], costs[g])]
+        b = 7
+        total = 0
+        while b:
+            drops = [(phi[b]-phi[b ^ (1 << z)], z) for z in indices(b)]
+            cap = sum(table[i][1][b] for i in (f, g) if costs[i][b])
+            loss, z = min(drops)
+            assert pop(b)*loss <= sum(d for d, j in drops) <= cap
+            total += loss
+            b ^= 1 << z
+        assert total == phi[7]
+    print('OK unordered maps, 256 cube families, 65536 grouped deletions')
 
 
-cube_families = range(256)
 check_maps()
 check_projection()
 
@@ -358,70 +345,62 @@ def transpose(rows, w):
                  for j in range(w))
 
 
-def reach15(rows, cols, bit):
-    # Alternating matrix multiplication in the Boolean semiring.
-    lm, rm = (1 << len(rows))-1, (1 << len(cols))-1
-    rr = [a if bit else rm ^ a for a in rows]
-    cc = [a if bit else lm ^ a for a in cols]
-    images = []
-    for first in rr:
-        hit = first
-        for _ in range(7):
-            back = 0
-            for j in indices(hit):
-                back |= cc[j]
-            new = hit
-            for i in indices(back):
-                new |= rr[i]
-            if new == hit:
-                break
-            hit = new
-        images.append(hit)
-    return images
+def three_steps(rows, cols, bit):
+    # Boolean incidence products, independent of the elimination rule.
+    mask = (1 << len(cols))-1
+    r = [a if bit else mask ^ a for a in rows]
+    out = []
+    for a in r:
+        reached = 0
+        for other in r:
+            if a & other:
+                reached |= other
+        out.append(reached)
+    return out
 
 
-def usable_color(rows, cols, bit):
-    present = (1 << len(rows))-1 if not bit else 0
-    need = sum(1 << j for j, col in enumerate(cols) if col != present)
-    return all(x in (0, need) for x in reach15(rows, cols, bit))
+def eliminate(rows, U, Z, c, d):
+    bit = lambda i, j: (rows[i] >> j) & 1
+    candidates = [[], []]
+    for x, y in product(U, Z):
+        candidates[bit(x, y)].append((x, y))
+    while all(candidates):
+        x, y = candidates[0][-1]
+        u, v = candidates[1][-1]
+        a, b = bit(x, v), bit(u, y)
+        if a == b:
+            win = a
+        elif a:
+            assert bit(c, y) == bit(c, v)
+            win = bit(c, y)
+        else:
+            assert bit(x, d) == bit(u, d)
+            win = bit(x, d)
+        candidates[1-win].pop()
+    return int(bool(candidates[1]))
 
 
 def matrix_audit():
-    # All 4x4 matrices, both colors, every single row/column representative.
-    mode = Counter()
-    h = w = 4
-    ones = (1 << w)-1
+    # Each choice of representatives, with the coarsest agreement groups.
+    tested = 0
     for word in range(1 << 16):
-        rows = matrix_rows(word, h, w)
-        cols = transpose(rows, w)
-        usable = [b for b in (0, 1) if usable_color(rows, cols, b)]
-        if not usable:
-            mode['board'] += 1
-            assert len(set(rows)) == len(set(cols)) == 2
-            assert all(a in (rows[0], rows[0] ^ ones) for a in rows)
-            for i, j in product(range(h), range(w)):
-                # The two sampled bits and their intersection determine all.
-                assert all((a ^ rows[i]) in (0, ones) and
-                           (a ^ rows[i]) == (ones if (a ^ rows[i]) >> j & 1 else 0)
-                           for a in rows)
-        else:
-            mode[len(usable)] += 1
-        for line in (rows, cols):
-            for i, a in enumerate(line):
-                if a in (0, ones):
-                    assert (a == ones) in usable
-                    # Any agreeing position connects through this pure one.
-                    for other in line:
-                        for j in range(4):
-                            if (other ^ a) >> j & 1 == 0:
-                                assert (other >> j & 1) == (a == ones)
-    assert mode['board'] == 2 * 7 * 7
-    # Long red path, three components, and two components with a blue bridge.
-    for rows, w in [([3 << i for i in range(16)], 17),
-                    ([1, 2, 4], 3), ([1, 3, 4], 3)]:
-        cols = transpose(rows, w)
-        assert not usable_color(rows, cols, 1) and usable_color(rows, cols, 0)
-    print('OK 65536 rectangles, exceptional checkerboards', mode['board'])
+        rows = matrix_rows(word, 4, 4)
+        cols = transpose(rows, 4)
+        paths = [three_steps(rows, cols, b) for b in (0, 1)]
+        groups = {mask: tuple(indices(mask)) for mask in set(rows+cols)}
+        for c, d in product(range(4), repeat=2):
+            for rm in (cols[d], 15 ^ cols[d]):
+                if not rm:
+                    continue
+                U = groups.get(rm) or tuple(indices(rm))
+                for cm in (rows[c], 15 ^ rows[c]):
+                    if not cm:
+                        continue
+                    Z = groups.get(cm) or tuple(indices(cm))
+                    b = eliminate(rows, U, Z, c, d)
+                    assert all(paths[b][x] & cm == cm for x in U)
+                    tested += 1
+    print('OK 65536 rectangles, representative cells', tested)
 
 
 matrix_audit()
@@ -479,81 +458,6 @@ def matrix(G, C, D):
                  for x in indices(C))
 
 
-def bounded_rectangle(rows, cols):
-    # Directly compute the short-walk tables. Pick red first when possible.
-    for bit in (1, 0):
-        if usable_color(rows, cols, bit):
-            return bit
-    return None
-
-
-def cells_and_errors(G, B, S, T, k, w0, log):
-    n = len(G)
-    P, Q = ordinary(G, B), ordinary(G, S)
-    assert refines(T, Q) and refines(Q, P) and all(C & S for C in P)
-    H = [0] * n
-    assigned = [[None]*n for _ in range(n)]
-    for C in P:
-        c = single(C & S)
-        for D in P:
-            if C > D:
-                continue
-            d = single(D & S)
-            rows = matrix(G, C, D)
-            cols = transpose(rows, pop(D))
-            paths = [reach15(rows, cols, color) for color in (0, 1)]
-            choices = []
-            for X, Y in ((C, D), (D, C)):
-                if hits(T, Y) > 4*w0:
-                    major = {int(hits(T, Y & G[x]) >= k) for x in indices(X)}
-                    assert len(major) == 1
-                    choices.append(major.pop())
-                    log['large'] += 1
-            if choices:
-                assert len(set(choices)) == 1
-                base = choices[0]
-            else:
-                base = bounded_rectangle(rows, cols)
-            if base is None:
-                log['board'] += 1
-            xx = {x: i for i, x in enumerate(indices(C))}
-            yy = {y: j for j, y in enumerate(indices(D))}
-            for U in Q:
-                if not C & U:
-                    continue
-                for Z in Q:
-                    if not Z & D:
-                        continue
-                    forced = {int(bool(G[x] & D)) for x in indices(U)
-                              if G[x] & D in (0, D)}
-                    forced.update(int(bool(G[y] & C)) for y in indices(Z)
-                                  if G[y] & C in (0, C))
-                    assert len(forced) <= 1
-                    if forced:
-                        b = forced.pop()
-                        if b != base:
-                            log['override'] += 1
-                    elif base is None:
-                        b = G[single(U)] >> single(Z) & 1
-                        assert all((G[x] & Z) == b * Z for x in indices(U))
-                    else:
-                        b = base
-                    for x, y in product(indices(U), indices(Z)):
-                        assert assigned[x][y] in (None, b)
-                        assigned[x][y] = assigned[y][x] = b
-                        if (G[x] >> y & 1) != b:
-                            log['walks'] += 1
-                            assert paths[b][xx[x]] >> yy[y] & 1
-                            if x != y:
-                                H[x] |= 1 << y
-                                H[y] |= 1 << x
-                            assert G[x] & D not in (0, D)
-                            assert G[y] & C not in (0, C)
-    assert all(None not in a for a in assigned)
-    assert all(hits(T, a) <= 4*k*w0 for a in H)
-    return tuple(H), assigned
-
-
 def ball(H, x, radius):
     seen = 1 << x
     for _ in range(radius):
@@ -565,29 +469,75 @@ def ball(H, x, radius):
     return seen
 
 
-def check_layer(G, A, S, B, k, w0, log, R=15):
+def check_layer(G, A, S, B, k, log, radius=1):
+    n = len(G)
     assert B & S == B and S & A == S
-    P, T = ordinary(G, B), types(G, A, R)[-1]
+    R = 3*radius-1
+    levels = types(G, A, R)
+    P, Q, T = ordinary(G, B), ordinary(G, S), levels[-1]
+    assert refines(T, Q) and refines(Q, P) and all(C & S for C in P)
+    H = [0]*n
+    assigned = [[None]*n for _ in G]
     for x, a in enumerate(G):
         assert splits(P, a) < k
         for D in P:
             assert min(hits(T, D & a), hits(T, D & ~a)) < k
-            if D >> x & 1:
-                for y in indices(D):
-                    assert hits(T, a ^ G[y]) <= w0
-    H, assignments = cells_and_errors(G, B, S, T, k, w0, log)
-    levels = types(G, A, R)
-    W = max(hits(T, a) for a in H)
+    for C in P:
+        c = single(C & S)
+        for D in P:
+            if single(C) > single(D):
+                continue
+            d = single(D & S)
+            rows = matrix(G, C, D)
+            cols = transpose(rows, pop(D))
+            paths = [three_steps(rows, cols, b) for b in (0, 1)]
+            choices = set()
+            for X, Y in ((C, D), (D, C)):
+                if hits(T, Y) >= 4*k:
+                    major = {int(hits(T, Y & G[x]) >= k) for x in indices(X)}
+                    assert len(major) == 1
+                    choices.update(major)
+                    log['large'] += 1
+            assert len(choices) <= 1
+            xx = {x: j for j, x in enumerate(indices(C))}
+            yy = {y: j for j, y in enumerate(indices(D))}
+            for U in Q:
+                if not C & U:
+                    continue
+                for Z in Q:
+                    if not D & Z or (C == D and single(U) > single(Z)):
+                        continue
+                    forced = {int(bool(G[x] & D)) for x in indices(U)
+                              if G[x] & D in (0, D)}
+                    forced.update(int(bool(G[y] & C)) for y in indices(Z)
+                                  if G[y] & C in (0, C))
+                    assert len(forced) <= 1
+                    if forced:
+                        b = forced.pop()
+                        if choices and b not in choices:
+                            log['override'] += 1
+                    elif choices:
+                        b = next(iter(choices))
+                    else:
+                        b = eliminate(G, tuple(indices(U)), tuple(indices(Z)), c, d)
+                    for x, y in product(indices(U), indices(Z)):
+                        assert assigned[x][y] in (None, b)
+                        assigned[x][y] = assigned[y][x] = b
+                        if (G[x] >> y & 1) != b:
+                            assert paths[b][xx[x]] >> yy[y] & 1
+                            H[x] |= 1 << y
+                            H[y] |= 1 << x
+                            log['walks'] += 1
+    assert all(None not in a for a in assigned)
+    W = (k-1)*(4*k-1)
+    assert all(hits(T, a) <= W for a in H)
     for low, high in zip(levels, levels[1:]):
         for U in high:
-            options = {tuple(D for D in low if D & (H[x] | (1 << x)))
-                       for x in indices(U)}
-            assert len(options) == 1 and len(options.pop()) <= W+1
-        if low == high:
-            break
-    for x in range(len(G)):
-        assert hits(levels[0], ball(H, x, R)) <= (W+1)**R
-    return H, assignments
+            options = {tuple(D for D in low if D & H[x]) for x in indices(U)}
+            assert len(options) == 1 and len(options.pop()) <= W
+    for x in range(n):
+        assert hits(levels[0], ball(H, x, R+1)) <= sum(W**j for j in range(R+2))
+    return tuple(h & ~(1 << x) for x, h in enumerate(H)), assigned
 
 
 def graph_of(n, edges):
@@ -607,15 +557,15 @@ def layer_enumeration():
     for word in range(64):
         G = graph_of(4, [pairs[i] for i in indices(word)])
         for A in range(1, 16):
-            L = types(G, A, 15)
+            L = types(G, A, 2)
             for S in subsets(A):
                 if not S:
                     continue
-                assert all(refines(a, b) for a, b in zip(L, types(G, S, 15)))
+                assert all(refines(a, b) for a, b in zip(L, types(G, S, 2)))
                 for B in subsets(S):
                     if not all(C & S for C in ordinary(G, B)):
                         continue
-                    H, defaults = check_layer(G, A, S, B, 5, 4, log)
+                    H, defaults = check_layer(G, A, S, B, 5, log)
                     log['layers'] += 1
                     for future in subsets(B):
                         later = ordinary(G, future)
@@ -626,7 +576,7 @@ def layer_enumeration():
                                 alt = 1 - defaults[x][y]
                                 forced = graph_of(4, ((u, v) for u in indices(C)
                                     for v in indices(D) if u != v and (G[u] >> v & 1) != alt))
-                                assert ball(forced, x, 15) >> y & 1
+                                assert ball(forced, x, 3) >> y & 1
                                 log['reversals'] += 1
     # Stress both large sides without astronomical bounding constants.
     # Two cliques joined by a matching, so a vertex has one minority
@@ -638,233 +588,202 @@ def layer_enumeration():
     assert G[1] & 1 == G[24] & 1 and pop(G[1] ^ G[24]) > 4
     B = 1 | (1 << 24)
     S = sum(1 << single(D) for D in ordinary(G, B))
-    check_layer(G, A, S, B, 5, 4, log)
-    assert min(log[v] for v in ('large', 'layers', 'reversals', 'walks', 'override')) > 0
+    check_layer(G, A, S, B, 5, log)
+    assert min(log[v] for v in ('large', 'layers', 'reversals', 'walks')) > 0
     print('OK partitions and walks', dict(sorted(log.items())))
 
 
 layer_enumeration()
 
 
-class GrowingSample:
-    """Small-instance implementation of Lemma 4. All samples are checked."""
-    def __init__(self, graph, k, log):
-        self.G = graph
-        self.k = k
-        self.Y = self.X = self.M = 0
-        self.boxes = {}
-        self.log = log
-        self.stopped = self.started = self.reps = 0
-
-    def install(self, D, batch):
-        if not D & self.M:
-            self.M |= D & -D
-            self.reps += 1
-        if not batch and pop(D) >= 8*self.k:
-            self.started += 1
-            self.log['batch'] += 1
-            batch = sum(1 << i for i in list(indices(D))[:8*self.k])
-            family = {(x ^ y) & batch for x, y in combinations(set(self.G), 2)}
-            large = {b for b in family if 4*pop(b) >= pop(batch)}
-            # A deterministic transversal is sufficient here.
-            while large:
-                best = max(indices(batch), key=lambda x: sum(a >> x & 1 for a in large))
-                self.M |= 1 << best
-                large = {b for b in large if b & self.M == 0}
-            assert all(4*pop(b) < pop(batch) or b & self.M for b in family)
-        self.boxes[D] = batch
-
-    def update(self, Y):
-        k, G = self.k, self.G
-        assert self.Y & Y == self.Y
-        if self.Y == Y:
-            return self.M
-        self.Y = Y
-        old = self.boxes
-        self.boxes = {}
-        for D in partition(Y, lambda y: G[y] & self.X):
-            attached = [b for a, b in old.items() if D & a]
-            assert len(attached) <= 1
-            self.install(D, sum(attached))
-        while True:
-            for x, row in enumerate(G):
-                if any(min(pop(D & row), pop(D & ~row)) >= k for D in self.boxes):
-                    self.log['balanced X'] += 1
-                    break
-                if splits(self.boxes, row) >= k:
-                    self.log['split X'] += 1
-                    break
-            else:
+def sample(G, D, T, k, shrink):
+    points = [single(U) for U in T if U & D][:4*k]
+    assert len(points) == 4*k
+    batch = sum(1 << x for x in points)
+    traces = {a & batch for a in G}
+    target = {a ^ b for a, b in combinations(traces, 2) if pop(a ^ b) >= k}
+    left = set(target)
+    out = 0
+    while left:
+        z = max(points, key=lambda x: sum(a >> x & 1 for a in left))
+        out |= 1 << z
+        unhit = {a for a in left if not a & out}
+        assert len(unhit)*4 <= 3*len(left)
+        left = unhit
+    if shrink > 2:
+        # Equal-size alternatives do not improve the greedy answer.
+        candidates = (sum(1 << x for x in chosen) for j in range(pop(out))
+                      for chosen in combinations(points, j))
+        for number, choice in enumerate(candidates):
+            if number.bit_length() > shrink:
                 break
-            assert self.X >> x & 1 == 0
-            self.X |= 1 << x
-            for D in list(self.boxes):
-                if D & row in (D, 0):
-                    continue
-                batch = self.boxes.pop(D)
-                small, big = sorted((D & row, D & ~row), key=pop)
-                if batch and pop(batch & big) < 4*k:
-                    self.log['stopped'] += 1
-                    self.stopped += 1
-                    batch = 0
-                self.install(big, batch)
-                self.install(small, 0)
-            assert set(self.boxes) == set(partition(Y, lambda y: G[y] & self.X))
-        m = pop(Y)
-        assert self.reps <= len(self.boxes)
-        assert self.stopped * (2*k) <= m
-        assert (self.started - self.stopped) * 4*k <= m
-        assert k*pop(self.X) <= m + len(self.boxes)
-        assert self.M & ~Y == 0
-        for x, y in combinations(set(G), 2):
-            if (x ^ y) & self.M == 0:
-                assert pop((x ^ y) & Y) <= 16*k*k
-                for D in self.boxes:
-                    if pop(D) >= 8*k:
-                        assert pop((x ^ y) & D) < 2*k
-        return self.M
+            if all(choice & a for a in target):
+                out = choice
+                break
+    assert all(a & out for a in target)
+    return batch, out
 
 
-def run_closure(G, k, log, radius=1):
-    # Parameters here are deliberately small. Check the raw charges, even
-    # when the sufficient numerical bound on k for geometric decay is absent.
+def trial(G, k, radius, log, shrink=2):
+    # Recompute directly on small graphs, with no access to a growth bound.
     n = len(G)
-    A = [(1 << n)-1] + [0]*(n+2)
-    B = [0]*(n+1)
-    Y = [0]*(n+1)
-    sampling = [GrowingSample(G, k, log) for _ in B]
+    p = (n-1).bit_length()
+    A = [(1 << n)-1] + [0]*(p+2)
+    B = [0]*(p+1)
+    R = 3*radius-1
+    live = [[] for _ in B]
+    started = [0 for _ in B]
     spent = [Counter() for _ in B]
-    stable = [None for _ in B]
-    depth = 15*radius
-
-    def add(i, mask, cause):
-        spent[i][cause] += pop(mask & ~B[i])
-        B[i] |= mask
-        A[i+1] |= mask
-
-    def cap(T, P):
-        return sum(min(k, hits(T, D)) for D in P)
-
+    seen = [None for _ in B]
     while True:
-        for i in range(n, -1, -1):
+        for i in range(p, -1, -1):
             B[i] |= A[i+2]
             A[i+1] |= B[i]
             A[i] |= A[i+1]
-        for i in range(n+1):
+        if sum(map(pop, A)) > 2*n:
+            log['abort'] += 1
+            return None
+        for i in range(p+1):
             if pop(A[i]) < k:
                 break
-            signature = (A[i], A[i+1], B[i])
-            if stable[i] == signature:
+            sig = (A[i], A[i+1], B[i])
+            if sig == seen[i]:
                 continue
-            T = types(G, A[i], depth)[-1]
-            for D in T:
-                if not D & Y[i]:
-                    Y[i] |= D & -D
-            assert pop(Y[i]) == len(T)
-            M = sampling[i].update(Y[i])
-            if M & ~B[i]:
-                add(i, M, 'sample')
-                break
             P = ordinary(G, B[i])
-            for x, row in enumerate(G):
-                if splits(T, row) >= k:
-                    new = types(G, A[i] | (1 << x), depth)[-1]
-                    assert len(new) >= len(T)+k
-                    add(i, 1 << x, 'T')
-                    break
-                if splits(P, row) >= k:
-                    new = ordinary(G, B[i] | (1 << x))
-                    assert len(new) >= len(P)+k
-                    add(i, 1 << x, 'P')
-                    break
-                if any(min(hits(T, row & D), hits(T, ~row & D)) >= k for D in P):
-                    newT = types(G, A[i] | (1 << x), depth)[-1]
-                    newP = ordinary(G, B[i] | (1 << x))
-                    assert cap(newT, newP) >= cap(T, P)+k
-                    add(i, 1 << x, 'cap')
-                    break
-            else:
-                missing = [D for D in P if not D & A[i+1]]
-                if missing:
-                    A[i+1] |= missing[0] & -missing[0]
-                    spent[i]['rep'] += 1
-                    break
-                stable[i] = signature
-                continue
-            break
+            T = types(G, A[i], R)[-1]
+            assert refines(T, P)
+            live[i], expired = track_batches(live[i], P, T, k)
+            log['expiry'] += expired
+            assert (started[i]-len(live[i]))*k <= len(T)
+            assert 3*k*len(live[i]) <= len(T)
+            assert spent[i]['split']*k <= len(P)
+            assert spent[i]['support']*k <= sum(min(k, hits(T, D)) for D in P)
+            row = next((x for x, a in enumerate(G) if splits(P, a) >= k), None)
+            if row is not None:
+                assert not B[i] >> row & 1
+                B[i] |= 1 << row
+                spent[i]['split'] += 1
+                log['split'] += 1
+                break
+            row = next((x for x, a in enumerate(G)
+                        if any(min(hits(T, D & a), hits(T, D & ~a)) >= k for D in P)), None)
+            if row is not None:
+                assert not B[i] >> row & 1
+                B[i] |= 1 << row
+                spent[i]['support'] += 1
+                log['support'] += 1
+                break
+            D = next((D for D in P if hits(T, D) >= 4*k and
+                      any(len({hits(T, D & G[x]) >= k for x in indices(C)}) > 1
+                          for C in P)), None)
+            if D is not None:
+                assert all(parent != D for parent, _ in live[i])
+                batch, marks = sample(G, D, T, k, shrink)
+                assert marks & ~B[i]
+                live[i].append((D, batch))
+                started[i] += 1
+                B[i] |= marks
+                log['batch'] += 1
+                assert 3*k*started[i] <= 4*len(T)
+                break
+            D = next((D for D in P if not D & A[i+1]), None)
+            if D is not None:
+                A[i+1] |= D & -D
+                log['representative'] += 1
+                break
+            seen[i] = sig
         else:
-            break
+            log['all active'] += 1
+            return None
         if pop(A[i]) < k:
+            m = i
             break
-
+    if any(shrink*pop(A[i+1]) > pop(A[i]) for i in range(m)):
+        log['nonhalving'] += 1
+        return None
     history = (0,)*n
-    seen = 0
-    for i in range(n+1):
-        if pop(A[i]) < k:
-            break
-        seen += 1
+    for i in range(m):
         assert A[i+2] & B[i] == A[i+2]
-        P = ordinary(G, B[i])
-        T = types(G, A[i], depth)[-1]
-        charges = spent[i]
-        log.update(charges)
-        assert charges['T']*k <= len(T)
-        assert charges['P']*k <= len(P)
-        assert charges['cap']*k <= cap(T, P)
-        assert charges['rep'] <= len(P)
-        assert pop(B[i]) <= pop(A[i+2])+sum(charges.values())-charges['rep']
-        assert pop(A[i+1]) <= pop(B[i])+len(P)
-        assert max(splits(T, a) for a in G) < k
-        H, defaults = check_layer(G, A[i], A[i+1], B[i], k, 16*k*k+2*k, log, depth)
-        log['old extras'] += sum(pop(a & ~b) for a, b in zip(history, H)) // 2
+        assert pop(A[i+1]) <= len(ordinary(G, B[i]))
+        H, default = check_layer(G, A[i], A[i+1], B[i], k, log, radius)
         history = tuple(a | b for a, b in zip(history, H))
         for x in range(n):
-            assert not (ball(history, x, radius) & ~ball(H, x, depth))
+            assert not (history[x] & ~ball(H, x, 3))
+            assert not (ball(history, x, radius) & ~ball(H, x, 3*radius))
             for y in range(x):
                 if not history[x] >> y & 1:
-                    assert (G[x] >> y & 1) == defaults[x][y]
-    assert seen
-    log['steps'] += seen
-    log['multi'] += int(seen >= 2)
-    return tuple(pop(a) for a in A[:seen+1])
+                    assert (G[x] >> y & 1) == default[x][y]
+    assert pop(A[m]) < k
+    log['accepted'] += 1
+    log['multi'] += int(m >= 2)
+    return tuple(pop(a) for a in A[:m+1])
+
+
+def track_batches(live, P, T, k):
+    current = []
+    for parent, batch in live:
+        best = max((D for D in P if D & parent), key=lambda D: pop(D & batch))
+        assert best & parent == best
+        assert hits(T, batch) == pop(batch)
+        if pop(best & batch) >= 3*k:
+            current.append((best, batch))
+    assert len({D for D, _ in current}) == len(current)
+    return current, len(live)-len(current)
+
+
+def construct(G, radius, log, shrink=2):
+    if len(G) <= 1:
+        return (len(G),)
+    k = 2
+    while True:
+        result = trial(G, k, min(radius, len(G)), log, shrink)
+        if result is not None:
+            assert all(shrink*y <= x for x, y in zip(result, result[1:]))
+            assert len(result) == 1 or shrink**(len(result)-2) < len(G)
+            return result
+        assert k <= len(G)
+        k *= 2
 
 
 def stress_construction():
     log = Counter()
     rng = Random(18065)
-    for n in (32, 48, 76):
-        cycle = graph_of(n, [(i, (i+1) % n) for i in range(n)])
-        random_graph = graph_of(n, (e for e in combinations(range(n), 2)
-                                    if rng.randrange(2)))
-        for graph in (cycle, random_graph):
-            sampler = GrowingSample(graph, 4, log)
-            for count in range(32, n+1, 4):
-                sampler.update((1 << count)-1)
-    # Ordered artificial cuts force a balanced split followed by batch expiry.
-    G = graph_of(36, [(0, i) for i in range(1, 17)] + [(1, i) for i in range(2, 10)])
-    GrowingSample(G, 4, log).update((1 << 36)-1)
-    assert log['stopped'] > 0
-    for n in (14, 24, 34):
+    for n in range(6):
+        pairs_n = list(combinations(range(n), 2))
+        for word in range(1 << len(pairs_n)):
+            G = graph_of(n, (pairs_n[j] for j in indices(word)))
+            for radius in (1, 2):
+                construct(G, radius, log)
+    assert trial(graph_of(4, [(0, 1), (0, 2)]), 2, 1, log) is None
+    for n in (12, 20, 32):
         half = n//2
-        dense = [(i, j+half) for i in range(half) for j in range(half) if i <= j]
-        trees = [((i-1)//2, i) for i in range(1, n)]
-        stripes = [(i, j) for i, j in combinations(range(n), 2)
-                   if (i // 3 + j // 3) % 4 < 2]
-        for edges_ in (dense, trees, stripes):
-            k = 8 if edges_ == stripes else 9
-            counts = run_closure(graph_of(n, edges_), k, log, 2)
-            assert counts[-1] < k and all(y*2 <= x for x,y in zip(counts,counts[1:]))
-    for _ in range(20):
-        n = 22
-        blocks = [rng.randrange(6) for _ in range(n)]
-        base = [rng.randrange(2) for _ in range(36)]
-        edges_ = [(i, j) for i, j in combinations(range(n), 2)
-                  if base[6*min(blocks[i], blocks[j])+max(blocks[i], blocks[j])]
-                  ^ (rng.randrange(24) == 0)]
-        counts = run_closure(graph_of(n, edges_), 8, log)
-        assert counts[-1] < 8 and counts[1] * 2 <= counts[0]
-    assert log['multi'] and log['sample'] and log['balanced X']
-    print('OK growing samples and closure', dict(sorted(log.items())))
+        examples = [[(i, j+half) for i in range(half) for j in range(half) if i <= j],
+                    [((i-1)//2, i) for i in range(1, n)],
+                    [(i, j) for i, j in combinations(range(n), 2) if rng.randrange(2)],
+                    [(i, j) for i, j in combinations(range(n), 2) if i < 2 or j == i+1]]
+        for edges_ in examples:
+            for factor in (2, 3, 5):
+                construct(graph_of(n, edges_), 2, log, factor)
+    # A row of ones off the diagonal and isolated rows on the other side
+    # of a nearly complete component create opposite majorities.
+    G = graph_of(20, combinations(range(19), 2))
+    construct(G, 2, log)
+    # A large target with a pure exceptional column opposite its majority.
+    G = graph_of(16, [(0, i) for i in range(1, 4)] +
+                 [(i, j) for i in range(1, 4) for j in range(5, 16) if (i, j) != (1, 5)])
+    check_layer(G, (1 << 16)-1, 67, 1, 3, log)
+    # An independent expiration test splitting eight fine parts evenly.
+    active, expired = track_batches([(255, 255)], (15, 240), tuple(1 << j for j in range(8)), 2)
+    assert not active and expired == 1
+    # For Z of size 8 the budget 2**8 includes every possible subset.
+    basis = tuple(1 << i for i in range(8))
+    G = graph_of(8, [(i, i+1) for i in range(7)])
+    _, chosen = sample(G, 255, basis, 2, 8)
+    assert sample(G, 255, basis, 2, 64)[1] == chosen
+    diffs = [x ^ y for x, y in combinations(G, 2) if pop(x ^ y) >= 2]
+    assert pop(chosen) == min(pop(M) for M in range(256) if all(d & M for d in diffs))
+    assert all(log[x] for x in ('batch', 'expiry', 'abort', 'support', 'multi', 'override'))
+    print('OK greedy samples and threshold trials', dict(sorted(log.items())))
 
 
 stress_construction()
@@ -902,37 +821,16 @@ def witnesses_and_falsifiers():
     assert path[4:] == empty[4:] and not at_one(path, start6) and at_one(empty, start6)
     assert all((path[i] ^ path[j]) & ~(1 << i | 1 << j)
                for i, j in combinations(range(4), 2))
-    # A single representative need not control the majority.
-    assert 0 & 1 == 1022 & 1 and pop(0 ^ 1022) == 9
-    # Reversed ordered values become two common neighbors if the target
-    # roles are identified. The ordered cut in Lemma 1 avoids the four-cycle.
-    ordered = [(0, 1), (1, 0)]
-    assert len(set(ordered)) == 2 and len(set(map(frozenset, ordered))) == 1
-    # The first layer uses B={0}, S={0,1}. On passing to {0}, the old
-    # exception 12 is replaced in the static graph by the walk 1,3,2.
+    # A path plus an isolate. One old exceptional nonedge needs all three
+    # steps after the change of default. Keeping 3 instead of 0 loses it.
     log = Counter()
-    G = graph_of(4, [(0, 1), (0, 2), (0, 3), (1, 2)])
-    H, _ = check_layer(G, 15, 3, 1, 5, 4, log)
-    F, _ = check_layer(G, 3, 1, 0, 5, 4, log)
-    assert H == (0, 4, 2, 0) and F == (0, 8, 8, 6)
-    assert ball(F, 1, 1) & 4 == 0 and ball(F, 1, 2) & 4
-    # Delete the two-level containment condition. Here the first cell
-    # {0,2} x {3} is genuinely mixed, and the negative pair 23 disappears.
-    G = graph_of(5, [(0, 1), (0, 2), (0, 3), (1, 2)])
-    H, _ = check_layer(G, 31, 18, 16, 6, 5, log)
-    F, _ = check_layer(G, 18, 2, 0, 6, 5, log)
-    assert 5 in ordinary(G, 18) and 8 in ordinary(G, 18)
-    assert G[0] & 8 and not G[2] & 8
-    assert H == (0, 8, 8, 6, 0) and F == (8, 0, 0, 1, 0)
-    assert H[2] & 8 and ball(F, 2, 15) == 4
-    # k far below the stated bound can make the full closure stall.
-    assert run_closure(graph_of(4, pairs), 2, Counter()) == (4, 4, 4, 4, 3, 2)
-    for n, k, tail in ((24, 5, (22, 20, 16, 12, 8)),
-                       (34, 8, (32, 28, 24, 20, 16, 12, 8))):
-        h = n//2
-        half = graph_of(n, [(i, j+h) for i in range(h) for j in range(i, h)])
-        sizes = run_closure(half, k, Counter(), 2)
-        assert sizes == (n,)*(n+2-len(tail)) + tail
+    G = graph_of(5, [(1, 2), (1, 3), (3, 4)])
+    H, _ = check_layer(G, 31, 9, 1, 3, log)
+    F, _ = check_layer(G, 9, 1, 0, 3, log)
+    assert H == (0, 0, 16, 0, 4) and F == G
+    assert not ball(F, 2, 2) & 16 and ball(F, 2, 3) & 16
+    F, _ = check_layer(G, 9, 8, 0, 3, log)
+    assert F == (0, 4, 2, 0, 0) and ball(F, 4, 5) == 16
     # Mixed cells of the fine partition and coarse split tests. Exhaust all
     # binary insertions on four vertices, including the extra singleton.
     counters = Counter()
@@ -964,56 +862,123 @@ def witnesses_and_falsifiers():
           dict(sorted(counters.items())))
 
 
-def numerical_and_diagonal_controls():
-    for d in range(5):
-        D = 2 + 4*d
+def further_controls():
+    # On a path, each binary column can alter a prescription on one
+    # vertex or two consecutive vertices. Enumerate all such columns.
+    n = 6
+    path = graph_of(n, [(i, i+1) for i in range(n-1)])
+    exceptions = [0] + [1 << i for i in range(n)] + [3 << i for i in range(n-1)]
+    count = recovered = different = 0
+    far_pairs = [(i, j) for i, j in combinations(range(n), 2) if j-i > 2]
+    for colors in (1, 2):
+        columns = []
+        for mask in range(1 << colors):
+            prescription = sum(((mask >> (i % colors)) & 1) << i for i in range(n))
+            columns.extend((prescription ^ delta, mask, delta) for delta in exceptions)
+        for triple in product(columns, repeat=3):
+            words = [sum(((actual >> i) & 1) << t for t, (actual, _, _) in enumerate(triple))
+                     for i in range(n)]
+            predicted = [sum(((mask >> c) & 1) << t for t, (_, mask, _) in enumerate(triple))
+                         for c in range(colors)]
+            far = set()
+            for i, j in far_pairs:
+                if words[i] != words[j]:
+                    continue
+                far.add(words[i])
+                a, b = predicted[i % colors], predicted[j % colors]
+                if a != b:
+                    witness = triple[single(a ^ b)][2]
+                    assert ((witness >> i) ^ (witness >> j)) & 1
+                    if witness >> j & 1:
+                        a, b = b, a
+                    touch = sum(bool(delta & witness) << t for t, (_, _, delta) in enumerate(triple))
+                    a = (a & ~touch) | (b & touch)
+                    different += 1
+                assert a == words[i]
+                recovered += 1
+            assert len(far) <= 2*colors**2
+            count += 1
+    assert recovered > different > 0
+
+    # Directly evaluate the two half-graph adversaries. The cross-shore
+    # table is enough to compute all the degrees used in the game proof.
+    m = 4
+    G = graph_of(2*m, [(i, j+m) for i in range(m) for j in range(i, m)])
+    X, Y = (1 << m)-1, ((1 << m)-1) << m
+    for U in subsets(X):
+        if pop(U) >= 2:
+            j = list(indices(U))[pop(U)//2-1]
+            assert pop(G[m+j] & U) == pop(U)//2
+            for default in (0, 1):
+                forced = U & (G[m+j] ^ (X if default else 0))
+                assert pop(forced) >= pop(U)//2
+    moves = 0
+    for K in (1, 2):
+        for cmap in product(range(K), repeat=2*m):
+            for bits in range(1 << (K*(K+1)//2)):
+                rows = list(G)
+                table = list(combinations(range(K), 2)) + [(i, i) for i in range(K)]
+                for i, j in product(range(m), range(m, 2*m)):
+                    if bits >> table.index(tuple(sorted((cmap[i], cmap[j])))) & 1:
+                        rows[i] ^= 1 << j
+                        rows[j] ^= 1 << i
+                for side, other in ((X, Y), (Y, X)):
+                    for U in subsets(side):
+                        if pop(U) < 2*K:
+                            continue
+                        group = max(partition(U, lambda i: cmap[i]), key=pop)
+                        ends = (single(group), group.bit_length()-1)
+                        assert 3*K*max(pop(rows[i] & other) for i in ends) >= pop(U)
+                        moves += 1
+    assert moves and count
+    print('OK path word matrices', count,
+          'reconstructions', recovered, 'different prescriptions', different,
+          'half-graph moves', moves)
+
+
+def numerical_controls():
+    for d in range(6):
+        D = 1+d
+        e = 2*d+3
+        assert 2*(d+2) == e+1 and d+2-1 > d
+        t = [2]*(e+1)
+        for j in range(e, 0, -1):
+            t[j-1] = 2*64*j*t[j]
         c = 1
-        for j in range(1, 9):
-            edge_bound = (1 << (4*j+3)) * (D+1)*c
-            c = (1 << (4*j+4)) * (D+1)*c + 2*D
-            assert c == 2*edge_bound + 2*D
-            for log_value in (0, 1, 5, 20):
-                for m, n in ((0, 1), (1, 0), (1, 20), (20, 1), (7, 12)):
-                    integrated = (edge_bound*(1+log_value)**(j-1)
-                                  * (2*m + n*log_value) + 2*D*n)
-                    assert integrated <= c*(m+n)*(1+log_value)**j
-    # Exact inequalities in the sample, charge and backward-induction bounds.
-    for L in list(range(2, 31)) + [10**3, 10**9]:
-        s = 32
-        while (1 << (s//8)) <= 2*L*L*(2*s+1)**2:
-            s += 8
-        assert Fraction(16, s) <= Fraction(1, 2)
-        assert 2*L*L*(2*s+1)**2 < 1 << (s//8)
-        H = 2*(1+L)
-        C = (3*L+s)*L + 2*L
-        k = max(4*L, 4*H**2*C)
-        eta = Fraction(1, 2*H)
-        assert Fraction(1+L, 1) / (1-Fraction(L, k)) <= H
-        assert Fraction(H*C, k) / (1-H*eta) <= eta < Fraction(1, 2)
-        for d in (0, 1, 2, 10, 100):
-            e = 2*d + 3
-            R = 15*L
-            b0, b1 = 2*R+4, 100*(R+e+2)
+        for j in range(1, e+1):
+            K = 64*j*(D+1)*c
+            h = D*(1+2*t[j]*K)
+            assert h >= K and Fraction(D*K, h-D) + Fraction(64*j, t[j-1]) == Fraction(1, t[j])
+            c = h
+        for R in (2, 5, 8, 59):
+            b0, b1 = 2*R+4, max(2*R+3*e+10, 10*e+21)
             assert b1 >= max(b0, 2*R+3*e+10, 10*e+21)
-            assert 2*(d+2) == e+1 and d+2-1 > d
-    # Synthetic budget profiles distinguish arbitrarily long prefixes from
-    # one infinite branch. Coordinates are nondecreasing in the budget.
-    def cap(m, n, b):
-        return m if b <= m else n
-    for n in range(2, 65):
-        for m in range(2, n+1):
-            profile = [cap(m, n, i) for i in range(2, n+2)]
-            assert profile == sorted(profile)
-            assert cap(m, n, m) == m and cap(m, n, m+1) == n
-            for d in range(m, n+1):
-                assert cap(m, n, d+1) == n
-    # Adding a vertex to a marked set can produce three children.
-    # Deleting tags entirely cannot count per-key contributions.
-    assert len(ordinary(graph_of(3, [(0, 1)]), 1)) == 3
-    assert sum(len({0}) for _ in range(9)) == 9 > len({0})
-    print('OK exact sample and size constants, rank and diagonal controls')
+    for L in list(range(2, 31)) + [10**3, 10**9]:
+        k = 2
+        while True:
+            s = 1
+            while (4*k*L)**2 * 3**s >= 4**s:
+                s += 1
+            H = 2*L
+            C = (1+Fraction(4*s, 3))*L
+            if k >= max(2*L, 4*H*H*C):
+                break
+            k *= 2
+        eta = Fraction(1, 2*H)
+        assert Fraction(L, 1) / (1-Fraction(L, k)) <= H
+        assert (H*C/k) / (1-H*eta) <= eta <= Fraction(1, 2)
+    # Test the local cap inequality for all three-way losses, including
+    # the case where no child receives as many as k batch points.
+    for k in range(2, 10):
+        for a, b, c in product(range(4*k+1), repeat=3):
+            if not 3*k <= a+b+c <= 4*k:
+                continue
+            gain = sum(min(k, i) for i in (a, b, c))-k
+            assert gain >= min(k, a+b+c-max(a, b, c))
+    print('OK deletion constants, threshold, backward induction and batch loss')
 
 
 witnesses_and_falsifiers()
-numerical_and_diagonal_controls()
+further_controls()
+numerical_controls()
 print('PASS all finite controls')

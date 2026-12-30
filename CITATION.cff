@@ -1,7 +1,7 @@
 cff-version: "1.2.0"
 message: "Please cite the accompanying article for the mathematical results and this release for the verification code."
 type: software
-title: "Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions"
+title: "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,13 +10,13 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.1"
+version: "1.0.2"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117"
 license: "CC-BY-4.0"
 preferred-citation:
   type: article
-  title: "Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions"
+  title: "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction"
   authors:
     - family-names: "Peng"
       given-names: "Qian"

@@ -1,56 +1,55 @@
-# Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions
+# A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction
 
 **Qian Peng and Peiwei Wu**  
-Version 1.0.1 · December 30, 2026 · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
+December 30, 2026 · [Manuscript source](main.tex) · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
 
-Qian Peng is the corresponding author. [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
+Correspondence goes to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
+
+The [earlier public version](https://doi.org/10.5281/zenodo.25788096) appeared under the title *Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions*.
 
 ## Result
 
-[The manuscript](main.tex) proves implication $(3) \Rightarrow (1)$ of [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). A class of finite simple graphs has bounded merge-width if every weakly sparse subclass of each of its first-order transduction images without copying has bounded expansion.
+For every fixed first-order transduction without copying, consider all graphs $F$ whose once-subdivisions occur as outputs. Bounded average degree of these graphs, with a separate bound for each transduction, characterizes bounded merge-width. The reverse direction from density proves implication $(3)\Rightarrow(1)$ in [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). The condition follows by taking just the once-subdivided outputs in the weakly sparse image criterion and looking at their depth-one minors.
 
-It suffices to bound, separately for each fixed transduction, the edge-to-vertex ratio of graphs $F$ whose once-subdivided versions occur as outputs. Each such output excludes $K_{2,2}$ and has $F$ as a depth-one minor. For each integer $r \ge 1$ the proof gives the uniform bound
+[Theorem 1](main.tex) gives a deterministic construction. For each fixed integer $r\ge1$ and each class $\mathcal C$ satisfying the condition, the algorithm takes $O_{\mathcal C,r}(n^3)$ word operations on an adjacency matrix and returns a merge sequence of radius-$r$ width $O_{\mathcal C,r}(1)$. It takes only the graph and $r$ as input. On a single graph, the output width is bounded in terms of $r$ and the flip-width at radius $2^{3r+2}-6$. The comparison uses a larger radius than the output.
+
+For a translinear class the previous [Theorem 9.2](https://arxiv.org/abs/2611.06804v1) gave width $O_{\mathcal C,r}(\log^{12r+4} n)$. Section 7 discusses the related [linear trace argument](https://github.com/Dugongue/MathProofs/tree/main/SeeseBalance) and the [public proof relating the flip game and merge-width](https://lefttosolve.com/p/arxiv-2502.18065). The density-to-sequence proof in Sections 1–6 includes the combinatorial estimates it uses.
+
+## Changes in the expanded manuscript
+
+The grouped projection proof now deletes one column at a time. Landmark samples are selected greedily. Each past resolution is witnessed by at most three current disagreements, replacing the earlier bound of fifteen. The width estimate is
 
 $$
-\operatorname{mw}_r(G) \le \max\{1, Lk, (4k(16k^2+2k)+1)^{15r}\}.
+\max\left\{L(k-1),\ \sum_{j=0}^{3r}\big((k-1)(4k-1)\big)^j\right\}.
 $$
 
-Sections 2 through 4 specify $L$ and $k$ in terms of the class and $r$. Sections 5 and 6 show why the exponent is independent of the number of transitions. At each level before the final merge, every previously resolved pair is joined by a walk of length at most 15 in the current disagreement graph. A radius-$r$ ball in the union of all resolutions therefore lies in a current radius-$15r$ ball, counted against the old partition.
+Sections 2 and 3 define the constants $L$ and $k$. Section 6 gives the algorithm and its cost. Section 7 adds a characterization by the average degree of $K_{2,2}$-free outputs, the single-graph guarantee, and a trade-off between the number of steps and the resources allowed.
 
-The proof is self-contained. Section 7 compares the construction with earlier work, explains why the subdivision condition is equivalent to linear neighborhood complexity in every image under the same convention, and gives examples showing where weaker local conditions fail.
+For a sufficiently large width budget $K$, the construction takes $O_{\mathcal C,r}(1+\log n/\log K)$ simultaneous transitions. The same order holds for the number of rounds of the radius-$r$ flip game with $K$ colors, using the construction at radius $2r$. Half-graphs give matching lower bounds in order of growth. One transition can merge arbitrarily many parts, so the extra valency bound in [short merge-width](https://arxiv.org/abs/2602.23867v1) remains a separate issue.
 
-## Changes in v1.0.1
+More precisely, $1+\lceil\log_b n\rceil$ steps suffice with width $O_{\mathcal C,r}(b^{6r})$ or palette size $O_{\mathcal C,r}(b^{12r})$. The faster-shrinkage variant tries up to $2^b$ additional candidate samples per sampling step. Its construction time is cubic for fixed $b$ on the class. The main algorithm uses only the greedy sample.
 
-- Added comparisons in Section 7 and at the relevant arguments on grouped deletion, refinement of types, sampling, rectangle distances and the use of transversals to control past resolutions. The references identify the versions available by December 30, 2026. The theorem, bounds and proofs are unchanged.
-- Completed the definition locators in Dreier and Toruńczyk v2 for transductions and the dense analogue of bounded expansion.
-- Fixed the auxiliary width-one test. In v1.0.0 it required every internal cell to be homogeneous in the original graph, accepting only 2 of the 64 four-vertex graphs. It now checks distinct parts and allows repairs within old parts. Added an edge-plus-isolate regression and a graph-by-graph comparison with `game` at all three radii. The exact search and its 52/12 counts are unchanged.
-- Updated the software citation and Zenodo metadata to version 1.0.1.
+## Finite checks
 
-## Reproduce the finite checks
+Run [verify.py](verify.py) from this directory with Python 3.8 or later, assertions enabled, and the standard library.
 
-Run this command from the directory containing [verify.py](verify.py) with Python 3.8 or later and assertions enabled. The script uses the standard library and fixes the seed for its sampled examples.
+~~~sh
+OMP_NUM_THREADS=1 python3 -B -W error verify.py
+~~~
 
-```sh
-OMP_NUM_THREADS=1 python3 -IB -W error verify.py
-```
+A successful run ends with `PASS all finite controls`. The program uses direct enumeration and a fixed seed for sampled graphs.
 
-A successful run exits with status zero, writes nothing to standard error, and ends with `PASS all finite controls`.
+- The unrestricted merge search and the binary search with minimal repairs agree on every labeled four-vertex graph at radii one through three. At each radius, 52 graphs have width one and 12 have width two. An independent width-one test agrees with the search.
+- The projection checks use all families on three coordinates and all ordered pairs of such families at truncation threshold two. For binary four-by-four matrices the script tests the default choice by separate reachability calculations for the maximal agreement groups.
+- Small landmark instances exercise failed trials, support counts, greedy samples, batch expiry, diagonal disagreements and the reversal example of Section 8. The script tries the construction on all labeled graphs through five vertices at radii one and two.
+- The final checks include equal-word reconstruction on a six-vertex path and the one-step half-graph arguments on four vertices per shore. The game test uses one and two colors.
 
-| Check | Coverage |
-| --- | --- |
-| Merge sequences | 64 labeled four-vertex graphs at each of three radii. At each radius, 52 have width one and 12 have width two. |
-| Auxiliary width-one test | Accepts the three-vertex graph with one edge and agrees with all 192 exact decisions at radii 1, 2 and 3. |
-| Projections | All 256 families on three coordinates, 65,536 ordered pairs of families, and the polynomial deletion identity. |
-| Rectangles | All 65,536 binary four-by-four matrices, including 98 exceptional checkerboards. |
-| Resolutions | 7,424 level configurations and 15,084 checks of reversed defaults. |
-| Construction | Map extraction, growing samples, batch expiry, potential gains, threshold failures, and the two formula budgets. |
-
-These checks cover finite instances. The proof in the manuscript establishes the statements for arbitrary graph orders, formulas and radii.
+The script does not implement the optimized data structures of Section 6. The general statements, running time and tree example are proved analytically.
 
 ## Citation and license
 
-[CITATION.cff](CITATION.cff) gives the software citation and the preferred article citation. The [archive metadata](.zenodo.json) describes the preprint. This release is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+[CITATION.cff](CITATION.cff) contains the software citation and a preferred article citation. The [archive metadata](.zenodo.json) describes the manuscript. The license is [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
-## Author contributions and AI disclosure
+## Author contributions and use of AI
 
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.

@@ -1,8 +1,8 @@
 {
-  "title": "Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions",
+  "title": "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,14 +14,15 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We prove implication (3) ⇒ (1) of Conjecture 1.17 of Dreier and Toruńczyk (arXiv:2502.18065) on bounded merge-width. Let C be a class of finite simple graphs. For each fixed first-order transduction without copying, suppose that the graphs F whose once-subdivided versions occur as outputs on C have bounded edge-to-vertex ratio. Then C has bounded merge-width. The density hypothesis follows from bounded expansion of every weakly sparse subclass of each transduction image, using only depth-one minors. A grouped trace bound and nested landmark sets give a merge sequence in which, at each level before the final merge, the endpoints of every previously resolved edge or nonedge are joined by a walk of length at most 15 in the current disagreement graph. At every fixed radius the width bound is independent of the graph order and the number of transitions.",
+  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThis revision gives a three-step comparison for previous resolutions, a construction without class parameters and a single-graph guarantee in terms of flip-width at an explicit larger radius. It bounds the number of simultaneous transitions and flip-game rounds as the width or color budget varies. Half-graphs give matching orders of growth.",
   "keywords": [
     "structural graph theory",
     "merge-width",
+    "flip-width",
     "first-order transductions",
     "bounded expansion",
-    "shallow minors",
-    "graph subdivisions"
+    "neighborhood complexity",
+    "graph algorithms"
   ],
   "license": "cc-by-4.0",
   "access_right": "open",
