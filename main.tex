@@ -58,10 +58,22 @@ from different steps. We construct a sequence in which one can estimate
 the cost of the entire history from a single partition and a single
 choice of default bits at the current step.
 
-We use arXiv:2502.18065 solely for the problem statement and
-definitions~\cite[Conjecture~1.17 and Definitions~3.1--3.2]{DT}.
-All proof steps are self-contained. No result from an unrefereed
-preprint is used as a premise.
+Dreier and Toru\'nczyk~\cite[Conjecture~1.17]{DT} ask whether
+bounded merge-width, bounded flip-width and the dense analogue of
+bounded expansion are equivalent. They record the implications
+$(1)\Rightarrow(2)\Rightarrow(3)$. We prove $(3)\Rightarrow(1)$
+using their merge sequences~\cite[Definitions~3.1--3.2]{DT}.
+
+The sufficient condition below also connects the problem to
+Bonamy and Geniet's conjecture on linear neighborhood complexity
+under transductions~\cite[Conjecture~1.7]{BG}. For classes satisfying
+this linearity condition, Dreier, M\"ahlmann, Pilipczuk and
+Toru\'nczyk~\cite[Theorem~9.2]{DMPT} construct sequences of
+radius-$r$ width $O_{\cC,r}(\log^{12r+4} n)$ on $n$ vertices.
+Here the bound at each fixed radius is independent of $n$.
+Section~\ref{sec:scope} compares the hypotheses and constructions.
+The proof of Theorem~\ref{thm:main} is self-contained. No result
+from an unrefereed preprint is used as a premise.
 
 \subsection*{Definitions and statement}
 
@@ -75,7 +87,9 @@ define adjacency on distinct vertices, symmetrizing the relation.
 Quantifiers range over the entire marked input. The set of all such
 outputs on $\cC$ is denoted by $\tau(\cC)$ for the test $\tau$.
 This is a first-order transduction without copying. We call a unary
-predicate a \emph{mark}.
+predicate a \emph{mark}. In the terminology of~\cite[paragraph between
+Theorem~1.12 and Corollary~1.13]{DT}, $\cC$ \emph{transduces} a class
+$\mathcal D$ if $\mathcal D\subseteq\tau(\cC)$ for a single test $\tau$.
 
 A class is \emph{weakly sparse} if it excludes some $K_{t,t}$ as a
 subgraph. A \emph{depth-$h$ minor} is given by pairwise disjoint
@@ -83,10 +97,14 @@ connected branch sets of internal radius at most $h$, with an edge
 between the corresponding sets for every required adjacency. Unused
 edges and vertices may be deleted. A class has \emph{bounded expansion}
 if for every fixed nonnegative integer $h$ the average degrees of all
-its depth-$h$ minors are bounded. Write $\subd(F)$ for the graph
-obtained by replacing each edge of $F$ by a path of length two with
-its own new internal vertex. The density of a nonempty graph $F$ is
-$|E(F)|/|V(F)|$.
+its depth-$h$ minors are bounded. The \emph{dense analogue of bounded
+expansion} requires bounded expansion of every weakly sparse class
+transduced by $\cC$~\cite[paragraph immediately preceding
+Conjecture~1.17]{DT}.
+
+Write $\subd(F)$ for the graph obtained by replacing each edge of
+$F$ by a path of length two with its own new internal vertex. The
+density of a nonempty graph $F$ is $|E(F)|/|V(F)|$.
 
 A state of a \emph{merge sequence} on $G$ consists of a partition $P$
 of $V$ and a set $J\subseteq\binom{V}{2}$ of resolved pairs.
@@ -267,6 +285,16 @@ formula. Call its values \emph{keys}. For a used key $\alpha$ let
 $f_\alpha(B)$ count the distinct traces on $B$ in that group. We
 need a sum over keys, since one trace can occur in many groups.
 
+Dreier, M\"ahlmann, McCarty, Pilipczuk and Toru\'nczyk
+\cite[\S~2 and Appendix~A, Lemmas~19 and~25]{DMMPT} already count
+projected traces separately in each group. Deleting a column loses
+one trace for each Hamming edge in that direction. They also use
+definable groups of smaller VC-dimension. We use the two-map bound
+to control how many groups contribute to the loss at each sampling
+probability. The unit-distance edge bound proved first below is
+due to Haussler, Littlestone and Warmuth~\cite[Lemma~2.4]{HLW}.
+See also Haussler~\cite[Lemma~2]{Haussler}.
+
 \begin{lemma}[Grouped projection]\label{lem:groups}
 For fixed $F$, fixed key formula and integer $e\ge 0$, there is a
 constant $C_e$ uniform over inputs and markings with the following
@@ -416,6 +444,15 @@ $t\le 2^{e+1}C_e(e+1)!$. Thus every fixed $F$ has a uniform
 linear trace bound on nonempty sets. The logarithm introduced by
 sampling has disappeared before we form the partitions.
 
+In particular, $\cC$ is \emph{translinear} in the sense of
+\cite[Definition~9.1]{DMPT}. For each test, take $F$ to be its
+symmetrized adjacency formula with the guard $x\ne y$. For any
+nonempty set of columns in the output, restricting the rows to the
+output domain can only decrease the trace count. Thus every image
+has linear neighborhood complexity, with a constant allowed to
+depend on the test. Section~\ref{sec:scope} gives the converse for
+\eqref{eq:subdivision} and relates it to~\cite[Conjecture~1.7]{BG}.
+
 \section{Partitions for counting walks}\label{sec:partitions}
 
 For $A\subseteq V$, let $P(A)$ have a singleton for every member
@@ -427,6 +464,16 @@ both occur and use $E(x,x)=0$. Enlarging $A$ refines each of these
 partitions. This holds first for $P(A)$ and then by induction,
 since the bits occurring in a coarse part are the union of those
 occurring in its subparts.
+
+This is a variant of the type hierarchy of Dreier, M\"ahlmann,
+Pilipczuk and Toru\'nczyk~\cite[\S~5.1 and Corollary~B.2]{DMPT}.
+Our $T_0$ is their partition into $1$-types. Both refinements keep
+the previous type and record attachment to each old part. They
+exclude the vertex itself when testing completeness and
+anticompleteness, whereas we include its zero diagonal entry.
+They prove a constant growth ratio for their types on translinear
+classes. We derive the linear bound for this convention directly
+from the two-map and trace estimates.
 
 Here are explicit formulas with one mark for $A$. Write
 $\theta_q(x,y)$ for membership in the same $T_q(A)$ part.
@@ -569,6 +616,13 @@ $1/2$. This probability is at least half the failure probability
 of the first sample. Hence the first sample succeeds with positive
 probability. Discard repetitions in a successful outcome.
 
+The sampling procedure in~\cite[\S~6, Lemma~6.1 and Claim~6.2]{DMPT}
+retains representatives under refinement and uses an ordering of
+low alternation to detect large differences. Here the points of $Y$
+arrive during the construction. We keep the samples of earlier
+batches and charge the cost of replacing a batch to the splits that
+depleted it.
+
 \begin{lemma}[Persistent landmarks]\label{lem:sample}
 Fix an integer $k\ge 4L$. As $Y\subseteq V$ grows, starting when
 $|Y|\ge k$, we can maintain an increasing set $M\subseteq Y$ such
@@ -658,6 +712,12 @@ level $i<m$ abbreviate
 \]
 When we count the parts meeting the zeros and the parts meeting the
 ones of a row, a part that contains both bits counts on both sides.
+
+The rule adding a row that splits many parts has a precedent in
+Rule~(R1) of~\cite[\S~6]{DMPT}. Here we test both $T_R(A_i)$ and
+$P(B_i)$ and also count how many fine parts meet each side of a
+split inside a single coarse part. The sets at different levels
+grow together, since a later level can force earlier insertions.
 
 \begin{lemma}[Nested sets]\label{lem:levels}
 Put
@@ -798,6 +858,14 @@ rows and columns as its two sides and the entries of bit $b$ as
 edges. A walk of bit $b$ alternates between these sides. The two
 roles of a vertex here are only positions in a matrix.
 
+Bonnet et al.~\cite[Lemmas~8--12]{BonnetEtAl} compare diameters
+in a graph and its complement to construct a flip after refinement.
+When every row and column contains both bits, their bipartite
+Lemmas~10--11 give either a color of diameter at most $6$ or the
+checkerboard below, in which each color consists of two disjoint
+bicliques. We give a direct proof with the weaker bound $15$ used
+throughout.
+
 \begin{lemma}[Rectangles]\label{lem:rectangle}
 For a nonempty rectangular bit matrix, one of the following holds.
 \begin{enumerate}
@@ -846,6 +914,13 @@ disagreements} by its edge set
  H_i=\bigl\{\{x,y\}\in\tbinom{V}{2}:E(x,y)\ne\beta_i(x,y)\bigr\}.
 \]
 We identify an edge set with the graph it defines on $V$.
+
+Compare the symmetric flip with bounded mismatch in
+\cite[Lemma~7.2 and Corollary~7.8]{DMPT} and the short paths in
+both colors in~\cite[Lemma~12]{BonnetEtAl}. Here the same defaults
+must limit the number of fine parts reached by disagreements and
+give a walk of the default bit for each disagreement in its larger
+rectangle.
 
 \begin{proposition}\label{prop:defaults}
 There is a choice of defaults with both of the following properties.
@@ -934,6 +1009,14 @@ in the three cases give the second.
 
 \section{Accumulating resolutions}\label{sec:history}
 
+Drabik et al.~\cite[Theorem~5.1, Lemma~5.2 and equations~(2)--(4)]{DDGNPT}
+refine partitions by transversals and compare every old resolution
+directly with the current partition flip metric. Their distance
+bound is $6$. Here the containment in~\eqref{eq:contain} keeps an
+entire earlier walk in a single later cell. We then count parts
+one type level at a time, as in~\cite[Claim~8.2]{DMPT}. Their
+one-step bound $m+1$ for mismatch $m$ corresponds to $W+1$ here.
+
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Fix $r\ge 1$ and put $R=15r$. Choose the constants
 from~\eqref{eq:budgets}, \eqref{eq:L}, \eqref{eq:sample}
@@ -1007,6 +1090,112 @@ The constants were fixed before choosing the graph, as required.
 \end{proof}
 
 \section{Scope \& Remarks}\label{sec:scope}
+
+\subsection{Related work}
+
+\paragraph{The dense analogue.}
+Gajarsk\'y, Pilipczuk and Toru\'nczyk~\cite[\S~7, p.~39]{GPT}
+propose testing a sparse property on all weakly sparse classes
+obtainable by transduction. Their general framework allows copying.
+We follow the convention without copying in~\cite{DT}.
+Toru\'nczyk~\cite[Conjecture~11.4]{T} asks whether every class of
+unbounded flip-width transduces a weakly sparse class of unbounded
+expansion. In the numbering of~\cite[Conjecture~1.17]{DT} this
+asks for $(3)\Rightarrow(2)$. The target here is the stronger
+$(3)\Rightarrow(1)$. For weakly sparse inputs, bounded merge-width
+is equivalent to bounded expansion~\cite[Corollary~1.8]{DT},
+\cite[Theorem~1.3]{DDMPT}. Applying that characterization to
+weakly sparse outputs alone leaves open how to construct a sequence
+on the original graph, which may contain arbitrarily large bicliques.
+
+\paragraph{Translinearity and subdivision density.}
+Bonamy and Geniet~\cite[Theorem~1.5]{BG} bound neighborhood
+complexity linearly from a bound on radius-two merge-width. They
+count rows outside the column set $A$. Including all rows adds at
+most $|A|$ traces. Together with preservation under transductions
+\cite[Corollary~1.13]{DT}, their result gives the forward direction
+of~\cite[Conjecture~1.7]{BG}, from bounded merge-width to
+translinearity.
+
+For the reverse direction, suppose that for each $\tau$ there is
+a constant $c_\tau$ such that every $H\in\tau(\cC)$ satisfies
+$|\{N_H(v)\cap A:v\in V(H)\}|\le c_\tau |A|$ for all nonempty
+$A\subseteq V(H)$. In an output $\subd(F)$ with nonempty base,
+take the branch vertices as columns. The subdividing vertices
+give $|E(F)|$ distinct two-element traces, one for each edge of
+the simple graph $F$. This proves~\eqref{eq:subdivision}, which
+also holds for the empty base. Conversely, the argument at the end of
+Section~\ref{sec:count} deduces translinearity from
+\eqref{eq:subdivision}. Thus these two hypotheses are equivalent
+under our convention, and Theorem~\ref{thm:main} gives the reverse
+direction of Bonamy and Geniet's conjecture.
+
+\paragraph{From grouped deletion to linear counts.}
+For monadically dependent classes, Dreier et al.~\cite[Theorems~2
+and~4]{DMMPT} obtain almost linear neighborhood
+complexity and radius-one merge-width $n^{o(1)}$. Duron,
+M\"ahlmann and Toru\'nczyk~\cite[Theorem~1.1]{DuronMT} give another
+proof of the complexity bound using uniform definability of types
+over finite sets. Even for linear neighborhood complexity, the
+algorithm in~\cite[Theorem~5]{DMMPT} gives a radius-one bound
+of order $\log n$.
+
+To compare the counting arguments, write $M$ for the sum of the
+trace counts of $n$ groups on $m>1$ columns. For $M>2n$, Dreier
+et al.~\cite[Appendix~A.3, Lemma~19]{DMMPT} find a projection with
+at least $M/(2\ln m+2)$ Hamming edges across the groups. In their
+Lemma~25 a further logarithmic loss enters when selecting a unique
+coordinate to define the next groups of smaller dimension.
+
+In Lemma~\ref{lem:groups}, marking centers retains a fraction of
+the edges depending only on the dimension. Lemma~\ref{lem:maps}
+bounds the number of new keys and, via~\eqref{eq:global}, gives
+$a(B)\le\min(n,\rho|B|)$ for the number of keys above threshold.
+Splitting the integral at $1/\rho$ gives $2m+n\log\rho$ for the
+combined contribution of columns and keys after factoring out
+$K_e(1+\log\rho)^{e-1}$. The logarithm thus depends on the trace
+ratio. Maximizing that ratio on the same input with a single key
+bounds $\rho$ uniformly.
+
+\paragraph{From type growth to a width bound.}
+For translinear classes the type counts in~\cite[Corollary~B.2]{DMPT}
+are already linear at every fixed depth. In the construction of
+\cite[\S\S~5--9]{DMPT}, the vertex ordering contributes an
+$O_{\cC}(\log n)$ alternation bound, and combining the levels
+costs a further factor of order $\log n$. Their Theorem~9.2
+gives an algorithm with width $O_{\cC,r}(\log^{12r+4} n)$.
+Here agreement on the sample of Lemma~\ref{lem:sample} limits
+differences on a growing set of representatives to $16k^2$ without
+using an ordering. We close the levels simultaneously and
+solve~\eqref{eq:back} backwards to enforce $A_{i+2}\subseteq B_i$
+while halving the sets. The resulting constant bound is
+existential. We make no running time claim. Dreier, M\"ahlmann and
+Toru\'nczyk~\cite[\S~2]{DreierMT} use almost bounded merge-width
+for model checking. They discuss the equivalence of bounded
+merge-width and translinearity as a separate structural question.
+
+\paragraph{Short distances and past resolutions.}
+In the conversion of Drabik et al.~\cite[\S~5]{DDGNPT}, the
+distance for a partition is the maximum over graphs obtained by
+complementing selected cells. Building on~\cite[Lemma~8]{BonnetEtAl},
+they choose nested transversals and refine each part by adjacency
+to the representatives outside it. Every edge of the resulting
+flip has distance at most six in the original partition metric.
+Coarsening can only decrease that distance, so each radius-$r$
+ball in the union of past and present resolutions lies in a current
+metric ball of radius $6r$. Their conversion starts with a partition
+sequence controlled at radius $6r+1$.
+
+Here the density tests must supply the sequence as well. The set
+$A_{j+1}$ contains a transversal of $P(B_j)$ and may include
+additional landmarks. The choice of defaults
+in Proposition~\ref{prop:defaults} gives both a short walk in each
+relevant rectangle and a bound on the fine parts hit by each row.
+The nesting keeps the rectangle inside a later cell. A reversal of
+the default therefore turns the original walk into a walk in the
+specific graph $H_i$ whose branching we control. As in the earlier
+metric comparison, the distance factor is paid once per resolved
+pair, independently of the number of intervening levels.
 
 \subsection{Quantifiers and the diagonal argument}
 
@@ -1256,8 +1445,11 @@ The companion file \texttt{verify.py} compares unrestricted strict
 coarsenings and admissible supersets with binary minimal repairs on
 all $64$ labeled four-vertex graphs at radii one, two and three.
 At each radius $52$ graphs have width one and $12$ have width two.
-It also tests the two-map extraction, projected families on three
-coordinates, the polynomial deletion identity, all $65{,}536$
+The auxiliary width-one test agrees with the exact search on each
+graph at all three radii. It also accepts an edge plus an isolated
+vertex, where the edge can be resolved inside an old part at the
+last merge. The script also tests the two-map extraction, projected
+families on three coordinates, the polynomial deletion identity, all $65{,}536$
 binary matrices of size four by four, $7{,}424$ level configurations
 and $15{,}084$ reversals of later defaults. Further examples test
 the growing samples and the potential inequalities. These finite
@@ -1268,13 +1460,91 @@ from the proofs above.
 
 Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{1}
+\begin{thebibliography}{99}
 \raggedright
+\bibitem{BG}
+M.~Bonamy and C.~Geniet,
+\emph{$\chi$-Boundedness and Neighbourhood Complexity of Bounded
+Merge-Width Graphs},
+\href{https://arxiv.org/abs/2504.08266v2}{arXiv:2504.08266v2},
+16 June 2025.
+
+\bibitem{BonnetEtAl}
+\'E.~Bonnet, S.~Braunfeld, I.~Eleftheriadis, C.~Geniet,
+N.~M\"ahlmann, M.~Pilipczuk, W.~Przybyszewski and S.~Toru\'nczyk,
+\emph{Separability Properties of Monadically Dependent Graph Classes},
+ICALP 2025, LIPIcs 334, 147:1--147:19.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.147}{doi:10.4230/LIPIcs.ICALP.2025.147}.
+
+\bibitem{DDGNPT}
+K.~Drabik, M.~Dumas, C.~Geniet, J.~Nowakowski, M.~Pilipczuk and
+S.~Toru\'nczyk,
+\emph{Variants of Merge-Width and Applications},
+\href{https://arxiv.org/abs/2602.23867v1}{arXiv:2602.23867v1},
+27 February 2026.
+
+\bibitem{DDMPT}
+K.~Drabik, M.~Dumas, N.~M\"ahlmann, W.~Przybyszewski and S.~Toru\'nczyk,
+\emph{Flips and Merge-Width in Sparse Graphs},
+\href{https://arxiv.org/abs/2602.12926v2}{arXiv:2602.12926v2},
+13 October 2026.
+
+\bibitem{DMMPT}
+J.~Dreier, N.~M\"ahlmann, R.~McCarty, M.~Pilipczuk and S.~Toru\'nczyk,
+\emph{Neighborhood Complexity and Radius-1 Merge-Width in Monadically
+Dependent Graph Classes},
+\href{https://arxiv.org/abs/2607.10941v1}{arXiv:2607.10941v1},
+12 July 2026.
+
+\bibitem{DMPT}
+J.~Dreier, N.~M\"ahlmann, M.~Pilipczuk and S.~Toru\'nczyk,
+\emph{Monadically Dependent Graph Classes Have Almost Bounded Merge-Width},
+\href{https://arxiv.org/abs/2611.06804v1}{arXiv:2611.06804v1},
+4 November 2026.
+
+\bibitem{DreierMT}
+J.~Dreier, N.~M\"ahlmann and S.~Toru\'nczyk,
+\emph{First-Order Model Checking on Monadically Dependent Graph Classes},
+\href{https://arxiv.org/abs/2611.08143v2}{arXiv:2611.08143v2},
+18 December 2026.
+
 \bibitem{DT}
 J.~Dreier and S.~Toru\'nczyk,
-\emph{Merge-Width and First-Order Model Checking},
-arXiv preprint, first posted in 2025.
-\href{https://arxiv.org/abs/2502.18065v2}{arXiv:2502.18065v2}.
+\emph{Merge-width and First-Order Model Checking},
+\href{https://arxiv.org/abs/2502.18065v2}{arXiv:2502.18065v2},
+23 June 2026 (first posted in 2025).
+
+\bibitem{DuronMT}
+J.~Duron, N.~M\"ahlmann and S.~Toru\'nczyk,
+\emph{Almost linear neighborhood complexity in monadically dependent
+classes, via UDTFS},
+\href{https://arxiv.org/abs/2612.26832v1}{arXiv:2612.26832v1},
+16 December 2026.
+
+\bibitem{GPT}
+J.~Gajarsk\'y, M.~Pilipczuk and S.~Toru\'nczyk,
+\emph{Stable graphs of bounded twin-width},
+\href{https://arxiv.org/abs/2107.03711v2}{arXiv:2107.03711v2},
+17 September 2022.
+
+\bibitem{Haussler}
+D.~Haussler,
+\emph{Sphere packing numbers for subsets of the Boolean $n$-cube
+with bounded Vapnik--Chervonenkis dimension},
+Journal of Combinatorial Theory, Series~A 69 (1995), 217--232.
+\href{https://doi.org/10.1016/0097-3165(95)90052-7}{doi:10.1016/0097-3165(95)90052-7}.
+
+\bibitem{HLW}
+D.~Haussler, N.~Littlestone and M.~K.~Warmuth,
+\emph{Predicting $\{0,1\}$-Functions on Randomly Drawn Points},
+Information and Computation 115 (1994), 248--292.
+\href{https://doi.org/10.1006/inco.1994.1097}{doi:10.1006/inco.1994.1097}.
+
+\bibitem{T}
+S.~Toru\'nczyk,
+\emph{Flip-width: Cops and Robber on dense graphs},
+\href{https://arxiv.org/abs/2302.00352v3}{arXiv:2302.00352v3},
+22 March 2024 (first posted in 2023).
 \end{thebibliography}
 
 \end{document}

@@ -877,12 +877,24 @@ def witnesses_and_falsifiers():
         if len(P) == 1:
             return True
         for Q in merges(P):
-            # Zero exceptions is necessary at cost one after minimal repair.
+            # Width one forbids resolutions between distinct old parts.
+            # In the merged part use the bit across its two children and
+            # resolve any remaining conflicts inside the children.
             if all(len({G[x] >> y & 1 for x in indices(C)
-                        for y in indices(D) if x != y}) <= 1 for C in Q for D in Q):
+                        for y in indices(D)}) == 1 for C, D in combinations(Q, 2)):
                 if at_one(G, Q):
                     return True
         return False
+
+    # Merge the endpoints first. The final merge can resolve their edge.
+    assert at_one(graph_of(3, [(0, 1)]), (1, 2, 4))
+    # Compare each labeled graph with the exact game at all three radii.
+    feasible = [at_one(graph_of(N, (pairs[i] for i in indices(e))), start)
+                for e in range(last+1)]
+    assert sum(feasible) == 52
+    for row in results:
+        assert feasible == [width == 1 for width in row]
+    print('OK edge plus isolate, 52/64 at width one, all 64 agree with game at radii 1, 2, 3')
 
     start6 = tuple(1 << v for v in range(6))
     path = graph_of(6, [(0, 1), (1, 2), (2, 3)])
