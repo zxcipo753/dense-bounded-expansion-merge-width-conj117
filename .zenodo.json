@@ -1,0 +1,36 @@
+{
+  "title": "Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-30",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We prove implication (3) ⇒ (1) of Conjecture 1.17 of Dreier and Toruńczyk (arXiv:2502.18065) on bounded merge-width. Let C be a class of finite simple graphs. For each fixed first-order transduction without copying, suppose that the graphs F whose once-subdivided versions occur as outputs on C have bounded edge-to-vertex ratio. Then C has bounded merge-width. The density hypothesis follows from bounded expansion of every weakly sparse subclass of each transduction image, using only depth-one minors. A grouped trace bound and nested landmark sets give a merge sequence in which, at each level before the final merge, the endpoints of every previously resolved edge or nonedge are joined by a walk of length at most 15 in the current disagreement graph. At every fixed radius the width bound is independent of the graph order and the number of transitions.",
+  "keywords": [
+    "structural graph theory",
+    "merge-width",
+    "first-order transductions",
+    "bounded expansion",
+    "shallow minors",
+    "graph subdivisions"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}
