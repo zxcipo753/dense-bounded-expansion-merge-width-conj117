@@ -1589,18 +1589,18 @@ the data structures used for the time analysis.
 
 \section*{Formalization}
 
-The accompanying Lean 4 development proves Lemmas~\ref{lem:maps},
-\ref{lem:dim} and~\ref{lem:rectangle} and
-Proposition~\ref{prop:defaults}. For the rectangle algorithm it counts
-row starts, bucket insertions and comparisons. The time bound assumes
-constant-time access to matrix entries.
+The Lean 4 development covers the eleven numbered results from
+Theorem~\ref{thm:main} through Theorem~\ref{thm:rounds} and 35 groups
+of claims in the text. It uses finite first-order formulas on marked
+graphs and tests exact induced subdivisions on selected vertices,
+without copying. It proves the forward implications and the
+equivalences in Corollary~\ref{cor:tests} directly.
 
-The development also derives the width bound from the growth and
-landmark hypotheses and proves the two half-graph lower bounds.
-Seven numbered results remain open in Lean, including
-Theorem~\ref{thm:main}. In particular, the positive-dimensional
-projection argument, the construction of the landmark sets and
-the cubic running time are proved only in the text.
+For the construction, Lean traces the bounded-word program from
+the adjacency matrix and binary radius to the output sequence.
+The bounds for sampling and bucket preparation have coefficients
+$10000$ and $12000$. The coefficient of $n^3$ depends on the class
+and radius. The finite checks in \texttt{verify.py} are separate.
 
 \section*{Author contributions and use of AI}
 

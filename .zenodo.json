@@ -2,7 +2,7 @@
   "title": "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThe Stage-1 Lean 4 development proves the two-map and dimension bounds, the three-step rectangle lemma and the proposition on symmetric defaults. The width estimate uses explicit growth and landmark hypotheses. The general projection argument, landmark construction and cubic running time remain outside the formal proof.",
+  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThe Lean 4 companion merge-width-lean4-e2e-v104.tar.gz covers the eleven numbered results and 35 groups of claims in the text. It proves the equivalences for first-order tests without copying and bounds the number of bounded-word instructions needed to construct a merge sequence from the adjacency matrix and binary radius. The finite examples checked by verify.py are separate.",
   "keywords": [
     "structural graph theory",
     "merge-width",

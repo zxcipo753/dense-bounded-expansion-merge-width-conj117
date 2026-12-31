@@ -17,9 +17,21 @@ For a translinear class the previous [Theorem 9.2](https://arxiv.org/abs/2611.06
 
 ## Lean 4 companion
 
-The Stage-1 archive `MergeWidth-lean4-stage1-v103.tar.gz` accompanies the 1.0.3 candidate. The formal proofs cover four of the eleven numbered results. Lemmas 1 and 2 give the two-map and dimension estimates. Lemma 5 proves the three-step rule and counts row starts, bucket insertions and comparisons under constant-time table access. Proposition 2 gives symmetric defaults from the local landmark conditions.
+The companion to version 1.0.4 is `merge-width-lean4-e2e-v104.tar.gz`. It covers the eleven numbered results and 35 groups of mathematical claims. The development uses finite first-order formulas, arbitrary unary markings and exact induced subdivisions on selected vertices. It proves the class equivalences for tests without copying. A separate trace bound handles finitely many tagged copies.
 
-Seven results remain open in Lean. Theorem 1 is among them. The formal width estimate assumes growth and suitable landmark sets. The positive-dimensional grouped projection argument, the construction of those sets and the cubic word-RAM bound still rely on the paper. Both half-graph lower bounds are formalized, while the resource upper bounds in Theorem 2 remain open. The archive's `SCOPE.md` lists the hypotheses and gaps for each result.
+The ordinary word-RAM program starts with the graph order, adjacency matrix and a positive binary radius. Its output records the new part labels and newly resolved pairs. The sampling and bucket preparation bounds have respective coefficients 10,000 and 12,000. The full bound is $9+c n^3$ instructions with $c$ fixed before the input graph for each class and radius. See `SCOPE.md` for the statement correspondence and `ACCOUNTING.md` for the machine model.
+
+For a read-only check, extract the archive into a clean directory named `bundle` alongside this manuscript directory (`upstream`). The regression check also needs the separate reference library in a sibling directory named `stage1_seed`. From `bundle`, run
+
+~~~sh
+shasum -a 256 -c SHA256SUMS
+python3 -IB -W error scope_audit.py ../upstream/main.tex
+python3 -O -IB -W error scope_audit.py ../upstream/main.tex
+python3 -IB -W error regression.py ../stage1_seed
+python3 -O -IB -W error regression.py ../stage1_seed
+~~~
+
+The scope check verifies file integrity and the index of statements. The regression check compares the earlier sources and declaration transcripts. The finite checks below use assertions and require ordinary Python execution.
 
 ## Construction and bounds
 
