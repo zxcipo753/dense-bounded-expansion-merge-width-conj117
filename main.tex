@@ -2150,17 +2150,45 @@ analytically.
 
 \section*{Formalization}
 
-The authors report a separate Lean 4 development for earlier
-statements on noncopying tests, with a separate trace claim for
-tagged copies. No Lean sources or correspondence between declarations
-and the present statements accompany this text. We make no formal
-verification claim for the proofs or the word-RAM accounting here.
-The finite checks in \texttt{verify.py} do not check Lean declarations
-or execute a bounded-word implementation.
+The fourteen numbered results of this manuscript
+(Theorems~\ref{thm:main} and~\ref{thm:rounds},
+Corollaries~\ref{cor:tests} and~\ref{cor:radius},
+Lemmas~\ref{lem:maps}--\ref{lem:sparse}, and
+Propositions~\ref{prop:linear}--\ref{prop:dense}) are formalized in
+Lean~4.35.0 and Mathlib in the accompanying archive
+\texttt{dense-\allowbreak bounded-\allowbreak expansion-\allowbreak merge-\allowbreak width-\allowbreak conj117-\allowbreak lean4-\allowbreak v111.tar.gz}
+under the namespace \texttt{MW}.
+Two accounting boundaries apply. First, in Theorem~\ref{thm:main},
+the deterministic constructor \texttt{MW.constructorBinary} runs on an
+indexed bytecode interpreter, and the $2048n^3$ initialization cost of
+the pair-decoding lookup table is added analytically to
+\texttt{machineCost} rather than expanded into heap-initialization
+instructions. Second, in Theorem~\ref{thm:rounds}, the variable-base
+construction \texttt{MW.buildFromHeap} executes table serialization
+and the inner scan kernel in the instruction model while accounting
+for stream reads, parameter preparation, and merge-sort or
+candidate-list scans at the level of indexed word arrays and lists; it
+does not claim that the two-stream controller is compiled into a
+single flat instruction vector. The files \texttt{SCOPE.md} and
+\texttt{ACCOUNTING.md} inside the archive document the statement
+correspondence and accounting boundaries; the finite checks in
+\texttt{verify.py} are separate Python tests.
+
+Because the archive extracts files directly into the target directory,
+unpack it into a fresh subdirectory before checking the checksums and
+the stored proof audit:
+\begin{quote}\scriptsize\ttfamily
+mkdir -p lean4 \&\& \textbackslash\\
+\hspace*{1em}tar -xzf dense-bounded-expansion-merge-width-conj117-lean4-v111.tar.gz -C lean4 \&\& \textbackslash\\
+\hspace*{1em}(cd lean4 \&\& shasum -a 256 -c SHA256SUMS \&\& \textbackslash\\
+\hspace*{1.5em}python3 -W error -IB audit.py \&\& python3 -W error -IBO audit.py)
+\end{quote}
+Running \texttt{bash replay.sh} inside a working copy reproduces a
+full Lean~4.35.0 kernel and Nanoda check from source.
 
 \section*{Author contributions and use of AI}
 
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \raggedright

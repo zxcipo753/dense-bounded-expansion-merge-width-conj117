@@ -2,7 +2,7 @@
   "title": "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "A graph class has bounded merge-width exactly when the bases of the once-subdivisions produced by each fixed first-order transduction without copying have bounded average degree. We prove the equivalence with bounded flip-width, bounded expansion of every weakly sparse transduced class, and linear neighborhood complexity in every transduction image. It also suffices to bound the average degree of the outputs containing no four-cycle. For every fixed positive radius, a deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from the adjacency matrix and radius.\n\nThe proof now derives shallow-minor bounds directly from the flip game and gives a four-cycle-free subgraph construction for the ordinary-density criterion. Counting the last edge of a walk separately reduces the required refinement depth to 3r − 3. For each integer b ≥ 2, at most 1 + ⌈log_b n⌉ simultaneous transitions suffice with width O(b^(3r−2)), or the same number of rounds with O(b^(2r−1)) colors in the radius-r flip game. The constants depend only on the class and radius. Deterministic sampling keeps the sequence construction cubic for variable shrinkage factors after reading the input.",
+  "description": "First released on 2026-12-30 under the title \"Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions\" (v1 DOI: 10.5281/zenodo.25786680); this release adds the direct flip-game derivation of shallow-minor bounds, the four-cycle-free subgraph criterion, the variable-base round bounds, and the accompanying Lean 4 archive.\n\nA graph class has bounded merge-width exactly when the bases of the once-subdivisions produced by each fixed first-order transduction without copying have bounded average degree. We prove the equivalence with bounded flip-width, bounded expansion of every weakly sparse transduced class, and linear neighborhood complexity in every transduction image. It also suffices to bound the average degree of the outputs containing no four-cycle. For every fixed positive radius, a deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from the adjacency matrix and radius.\n\nThe proof derives shallow-minor bounds directly from the flip game and gives a four-cycle-free subgraph construction for the ordinary-density criterion. Counting the last edge of a walk separately reduces the required refinement depth to 3r − 3. For each integer b ≥ 2, at most 1 + ⌈log_b n⌉ simultaneous transitions suffice with width O(b^(3r−2)), or the same number of rounds with O(b^(2r−1)) colors in the radius-r flip game. The constants depend only on the class and radius. Deterministic sampling keeps the sequence construction cubic for variable shrinkage factors after reading the input.\n\nAn accompanying Lean 4 archive formalizes the fourteen numbered results in the namespace MW, with the statement correspondence and word-RAM accounting boundaries documented in SCOPE.md and ACCOUNTING.md.",
   "keywords": [
     "structural graph theory",
     "merge-width",

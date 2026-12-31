@@ -61,7 +61,19 @@ A successful run ends with `PASS all finite controls`. The checks include the fo
 - The sparsification checks include small cuts, both outcomes of a star-selection step, the affine construction for primes 2, 3, 5 and 7, and decoding marked subgraphs of the complete graph on four vertices.
 - The sampler checks scaled integer weights, good-block hits, candidate limits and both fallback cases. The game checks reconstruct grouping vectors, build local announcements and test the next-ball inclusion. The path and half-graph controls test the common-word count and the two lower-bound arguments.
 
-These are finite tests of the arguments. The script uses direct enumeration and does not implement the optimized RAM data structures or certify the asymptotic bounds. The tree family is treated analytically. The authors report a separate Lean 4 development for earlier statements. No Lean archive, statement correspondence or instruction-count certificate is bundled or verified here.
+These are finite tests of the arguments. The script uses direct enumeration and does not implement the optimized RAM data structures or certify the asymptotic bounds. The tree family is proved in the manuscript.
+
+## Lean 4 formalization
+
+The accompanying release archive `dense-bounded-expansion-merge-width-conj117-lean4-v111.tar.gz` formalizes the fourteen numbered results of the manuscript (Theorems 1–2, Corollaries 1–2, Lemmas 1–7, and Propositions 1–3) under the namespace `MW`, using Lean 4.35.0 and Mathlib. For Theorem 1, `MW.constructorBinary` executes on an indexed bytecode interpreter, with the $2048n^3$ initialization cost of the pair-decoding lookup table added analytically to `machineCost` rather than expanded into heap-initialization instructions. For Theorem 2, `MW.buildFromHeap` runs table serialization and the inner scan kernel in the instruction model while accounting for stream reads, parameter preparation, and merge-sort or candidate-list scans at the level of indexed word arrays and lists, without claiming that the two-stream controller is compiled into a single flat instruction vector. See `SCOPE.md` and `ACCOUNTING.md` inside the archive for the statement correspondence and accounting boundaries.
+
+Because the archive unpacks directly into the current directory, extract it into a fresh subdirectory before checking its checksums and stored proof audit:
+
+~~~sh
+mkdir -p lean4 && tar -xzf dense-bounded-expansion-merge-width-conj117-lean4-v111.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS && python3 -W error -IB audit.py && python3 -W error -IBO audit.py)
+~~~
+
+Running `bash replay.sh` inside a working copy reproduces a full Lean 4.35.0 kernel and Nanoda check from source.
 
 ## Citation and license
 
