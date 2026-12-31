@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1.15in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black, hypertexnames=false]{hyperref}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
 \hypersetup{
   pdftitle={A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction},
   pdfauthor={Qian Peng and Peiwei Wu}
@@ -31,23 +31,25 @@ Merge-Width and a Cubic-Time Construction}
 \maketitle
 
 \begin{abstract}
-A graph class has bounded merge-width if and only if, for each
-fixed first-order transduction without copying, the graphs $F$
-whose once-subdivisions occur as outputs have bounded average degree.
-This proves the missing implication in Dreier and Toru\'nczyk's
-Conjecture~1.17. For every fixed radius $r$, a single deterministic
-algorithm constructs a merge sequence of width $O_{\cC,r}(1)$ on
-$n$-vertex graphs in any such class $\cC$, in $O_{\cC,r}(n^3)$
-time on a word RAM. Its only inputs are the graph and the radius.
-On translinear classes a previous algorithm achieved width
-$O_{\cC,r}(\log^{12r+4} n)$. We bound trace counts by deleting
-columns across groups of rows. We choose landmarks at all levels
-together, so that each earlier resolution costs at most three
-current disagreements. The sequence takes $O(\log n)$
-simultaneous transitions. Applied at radius $2r$, it gives a
-bounded-color strategy winning the radius-$r$ flip game in
-$O(\log n)$ rounds. Half-graphs force both logarithmic bounds
-for fixed width and fixed palette size.
+A graph class $\cC$ has bounded merge-width if and only if, for
+each fixed first-order transduction without copying, the graphs
+whose once-subdivisions occur as outputs have bounded average
+degree. This gives the implication from dense bounded expansion
+to bounded merge-width in Conjecture~1.17 of Dreier and Toru\'nczyk.
+We prove all three implications, including a direct argument
+from the flip game to shallow minors of weakly sparse outputs.
+For each fixed positive integer $r$, a deterministic algorithm
+constructs a bounded-width sequence on $n$-vertex members of
+such a class in $O_{\cC,r}(n^3)$ word operations, given only the
+adjacency matrix and the radius. We bound trace counts by deleting
+columns across groups of rows. The algorithm chooses landmarks at
+all levels together. Every earlier resolution costs at most three current
+disagreements, and the last edge of a walk needs only one step
+to locate its destination part. For $n,b\ge2$, we obtain at most
+$1+\lceil\log_b n\rceil$ simultaneous transitions with width
+$O_{\cC,r}(b^{3r-2})$, or at most that many flip-game rounds with
+$O_{\cC,r}(b^{2r-1})$ colors. Half-graphs require logarithmically
+many steps for each sufficiently large fixed budget.
 \end{abstract}
 
 \section*{Introduction}
@@ -66,21 +68,22 @@ following properties of a graph class are equivalent.
 \item It has bounded flip-width.
 \item Every weakly sparse class it transduces has bounded expansion.
 \end{enumerate}
-They give $(1)\Rightarrow(2)$ and record $(2)\Rightarrow(3)$,
-which follows from~\cite[Theorem~6.3 and Corollary~8.3]{T}.
-We prove $(3)\Rightarrow(1)$. In fact we use (3) only on
-once-subdivisions, and there only at depth one. Together with the
-known forward implications this also proves the characterization
-by linear neighborhood complexity proposed by Bonamy and
-Geniet~\cite[Conjecture~1.7]{BG}.
 
-The result on flip-width deserves a separate comparison.
-Independently and contemporaneously, Aryan Poonacha~\cite{AP}
-has given a public proof of $(2)\Rightarrow(1)$.
-Its assumptions concern the flip game. The proof already uses
+Dreier and Toru\'nczyk give $(1)\Rightarrow(2)$ and trace
+$(2)\Rightarrow(3)$ to work of Toru\'nczyk~\cite{T}.
+We prove $(3)\Rightarrow(1)$ using (3) only for once-subdivisions
+and only at depth one. Section~\ref{sec:forward} proves the two
+forward implications as well. The argument there first turns a
+merge sequence into a strategy, then uses locality on each announced
+graph to control shallow minors. Thus the entire equivalence,
+and the linear neighborhood characterization proposed by Bonamy
+and Geniet~\cite[Conjecture~1.7]{BG}, follow from the proofs here.
+
+The public argument of Aryan Poonacha~\cite{AP} concerns
+$(2)\Rightarrow(1)$. It uses
 simultaneous choices of landmark sets, sampling inside a coarse
 part and a three-step argument after refinement. The density
-condition in (3) does not come with a game strategy. We derive
+condition in item~3 does not supply a game strategy. We derive
 the requisite growth bound directly from subdivision witnesses
 and give a deterministic construction driven by observable
 conflicts. Section~\ref{sec:radius} gives a quantitative comparison
@@ -102,7 +105,7 @@ Our construction uses neither an ordering nor a sum of costs over
 levels. It gives constant width at each fixed radius in cubic time.
 The constant may depend on the class, even at radius one.
 
-How fast can the partitions coarsen? For any fixed integer $b\ge2$
+How fast can the partitions coarsen? For any integer $b\ge2$
 we can reduce the number of landmarks by a factor of $b$ at each
 step. A reverse traversal gives a strategy for the flip game. In
 Section~\ref{sec:rounds} we bound the number of transitions and
@@ -114,16 +117,20 @@ respectively. A threshold matrix gives both lower bounds.
 All graphs are finite, simple and undirected. We write $V=V(G)$ and
 use $E(x,y)\in\{0,1\}$ for the adjacency bit, with $E(x,x)=0$.
 A \emph{test} consists of a fixed finite list of unary predicates and
-a fixed first-order formula on two vertices in the resulting graph
-language. Interpret the predicates arbitrarily, take any subset of
-the original vertices for the output domain, and use the formula to
-define adjacency on distinct vertices, symmetrizing the relation.
-Quantifiers range over the entire marked input. The set of all such
-outputs on $\cC$ is denoted by $\tau(\cC)$ for the test $\tau$.
-This is a first-order transduction without copying. We call a unary
-predicate a \emph{mark}. In the terminology of~\cite[paragraph between
-Theorem~1.12 and Corollary~1.13]{DT}, $\cC$ \emph{transduces} a class
-$\mathcal D$ if $\mathcal D\subseteq\tau(\cC)$ for a single test $\tau$.
+a fixed first-order formula $\varphi(x,y)$ in the resulting graph
+language. We call a unary predicate a \emph{mark}. Interpret the
+marks arbitrarily and choose any subset of the original vertices
+as the output domain. Quantifiers range over the entire marked
+input. The output adjacency predicate is
+\[
+ x\ne y\ \land\ \bigl(\varphi(x,y)\lor\varphi(y,x)\bigr).
+\]
+We include all role restrictions in $\varphi$ before symmetrizing.
+This is a first-order transduction without copying. Write
+$\tau(\cC)$ for the set of possible outputs of the test $\tau$
+on $\cC$, compared up to graph isomorphism. As in~\cite{DT},
+$\cC$ \emph{transduces} $\mathcal D$ if
+$\mathcal D\subseteq\tau(\cC)$ for a single test $\tau$.
 
 A class is \emph{weakly sparse} if it excludes some $K_{t,t}$ as a
 subgraph. A \emph{depth-$h$ minor} is given by pairwise disjoint
@@ -139,6 +146,14 @@ Conjecture~1.17]{DT}.
 Write $\subd(F)$ for the graph obtained by replacing each edge of
 $F$ by a path of length two with its own new internal vertex. The
 density of a nonempty graph $F$ is $|E(F)|/|V(F)|$.
+In particular $\subd(F)\in\tau(\cC)$ requires an output isomorphic
+to the entire subdivision, including isolated vertices. We take
+average-degree ratios only for nonempty graphs. Equivalently, the
+dense condition asks, for every test $\tau$, integer $t\ge1$ and
+depth $h\ge0$, for one bound on the average degrees of depth-$h$
+minors of all $K_{t,t}$-free outputs of $\tau$. Indeed, those
+outputs form a weakly sparse subclass, and every weakly sparse
+subclass lies in one such family.
 
 A state of a \emph{merge sequence} on $G$ consists of a partition $P$
 of $V$ and a set $J\subseteq\binom{V}{2}$ of resolved pairs.
@@ -156,11 +171,19 @@ Thus we count \emph{old} parts using the \emph{new} resolved set.
 The radius-$r$ width is the maximum transition cost, and $\mw_r(G)$
 is its minimum over merge sequences. A class has \emph{bounded
 merge-width} if $\mw_r$ is bounded on it for each fixed $r\ge 1$.
-A final step resolving all remaining pairs within one part costs at
-most one. The initial empty resolved set causes no restriction, since
-any initial resolutions in~\cite[Definition~3.1]{DT} may be deferred to the
-first transition. For zero or one vertex we use the trivial sequence
-with no transitions and assign it width one.
+
+We allow simultaneous mergers of arbitrary arity, counting the
+starting part in~\eqref{eq:price}. Interpolating with binary merges
+preserves the minimum width, as does allowing merges of at most
+three parts including binary merges (Section~\ref{sec:examples}).
+The number of transitions may change. Initial resolutions allowed
+in~\cite[Definition~3.1]{DT} can be deferred to the first transition,
+since only its new resolved set enters the cost. Resolving all
+remaining pairs in the last part costs at most one extra transition
+of width one. At orders zero and one the trivial sequence has no
+transitions and width one, with the empty partition terminal at
+order zero. Width and game radii here are positive integers.
+Radius zero would give width one for every graph.
 
 \begin{theorem}\label{thm:main}
 Let $\cC$ be any class of finite simple graphs. Suppose that for each
@@ -176,23 +199,27 @@ a merge sequence. For each fixed $r$, on $n$-vertex graphs in $\cC$
 it takes $O_{\cC,r}(n^3)$ word operations and gives radius-$r$ width
 at most
 \begin{equation}\label{eq:main}
- \max\left\{L(k-1),\ \sum_{j=0}^{3r} W^j\right\},
+ \max\left\{L(k-1),\ 1+2W\sum_{j=0}^{3r-3}W^j\right\},
  \qquad W=(k-1)(4k-1).
 \end{equation}
-Use $R=3r-1$ in~\eqref{eq:L} and take the first power of two $k$
+Use $R=3r-3$ in~\eqref{eq:L} and take the first power of two $k$
 satisfying~\eqref{eq:k}. Both $L$ and $k$ depend only on $\cC,r$.
 Neither is supplied to the algorithm.
 \end{theorem}
 
-Condition (3) implies~\eqref{eq:subdivision}. The subclass of
+Item~3 of the introduction implies~\eqref{eq:subdivision}.
+The subclass of
 once-subdivided outputs excludes $K_{2,2}$, since two distinct
 subdividing vertices cannot have the same two ends. Assigning each
 subdividing vertex to either end gives a depth-one model of $F$ by
-stars. Conversely, bounded merge-width implies (3) by the results
-above. No closure assumption on $\cC$ is needed. The proof of
-Theorem~\ref{thm:main}, including its algorithm, is self-contained.
-Section~\ref{sec:scope} separates the consequences that use other
-theorems.
+stars, with isolated branches as singleton stars. An average-degree
+bound $d$ on these minors gives $c_\tau=d/2$, including the
+trivial inequality for the empty base. Conversely,
+Proposition~\ref{prop:dense} and the reverse game argument in
+Section~\ref{sec:forward} give the dense condition from bounded
+merge-width. No closure assumption on $\cC$ is needed.
+Theorem~\ref{thm:main} and the equivalences in
+Section~\ref{sec:scope} are self-contained.
 
 \subsection*{Three steps of the proof}
 
@@ -493,7 +520,7 @@ with agreement of $F_{q,\epsilon}(x,z)$ and $F_{q,\epsilon}(y,z)$
 for every $z$ and both $\epsilon$ to obtain $\theta_{q+1}(x,y)$.
 
 \begin{proposition}\label{prop:linear}
-For each fixed $R\ge 1$ there is an integer $L\ge 2$ such that
+For each fixed integer $R\ge0$ there is an integer $L\ge 2$ such that
 \begin{equation}\label{eq:linear}
  |T_q(A)|\le L|A|\qquad
  (0\le q\le R,\ \varnothing\ne A\subseteq V).
@@ -529,9 +556,10 @@ Lemma~\ref{lem:dim} fit in the first budget below. Choose, in order,
  b_0=2R+4,\qquad e=2d_{b_0}+3,\qquad b_1=\max\{2R+3e+10,10e+21\}.
 \end{equation}
 For adjacency and every required occurrence formula, shattering
-$2(d_{b_0}+2)=e+1$ points would produce a clique of minimum degree
-$d_{b_0}+1$ as a depth-one minor within the first budget.
-Thus $e$ bounds all the dimensions.
+$2(d_{b_0}+2)=e+1$ points would give, by Lemma~\ref{lem:dim},
+a test within budget $b_0$ outputting exactly
+$\subd(K_{d_{b_0}+2})$. Its base has average degree $d_{b_0}+1$,
+a contradiction. Thus $e$ bounds all the dimensions.
 We may now expand the key definitions to depth $e$.
 
 For detail on the second budget, start the key map with a singleton
@@ -576,12 +604,35 @@ density caps $d_{b_0}$ and $d_{b_1}$ enter the calculation. The
 second rank budget may depend on the first cap. In particular the
 number of levels of the merge sequence will never enter a test.
 
+For $R=0$ there is no occurrence test and the last factor
+in~\eqref{eq:L} is one. To see the dependence on the two caps,
+set $t_e=2$ and $t_{j-1}=128j t_j$. Then
+$t_j=2\cdot128^{e-j} e!/j!$. Taking logarithms in the recurrence
+for $C_j(t_j)$ adds at most
+$O(\log(D+1)+\log(j+1)+\log t_j)$ per step. Consequently
+\[
+ \log L=O\bigl((R+1)(e\log(D+1)+e^2\log(e+1))\bigr).
+\]
+
+These calculations are effective given the density caps in the
+order~\eqref{eq:budgets}. Even a class membership algorithm with
+the promise~\eqref{eq:subdivision} cannot supply them uniformly.
+For a machine include $K_1$ and, if it first halts at time $T$,
+also $\subd(K_{T+2})$, up to isomorphism. Membership is decidable
+by simulating for the order of the input graph and checking
+isomorphism. The class is finite up to isomorphism, but the identity
+test forces $d_{b_0}\ge T+1$ in the halting case. A uniform cap
+would decide halting by bounding the simulation. The construction
+takes neither a class description nor such caps.
+
 \section{Choosing landmarks at all levels}\label{sec:levels}
 
-From here on the only input to the argument about graph structure is
+The sequence construction in
+Sections~\ref{sec:levels}--\ref{sec:algorithm} uses just one
+structural hypothesis,
 \begin{equation}\label{eq:growth}
  |T_R(A)|\le L|A|\quad(\varnothing\ne A\subseteq V),
- \qquad R=3r-1,\quad L\ge2 .
+ \qquad R=3r-3,\quad L\ge2 .
 \end{equation}
 In particular there are at most $L|A|$ adjacency traces on $A$,
 since each part of $T_R(A)$ has one trace. We first give the
@@ -627,6 +678,16 @@ active level $i<m$.
 \end{enumerate}
 \end{lemma}
 
+The first sufficient power of two $k_*$ in~\eqref{eq:k} has order
+$\Theta(L^3\log(2L))$. Indeed,
+$s=1+\lfloor 2\log(4kL)/\log(4/3)\rfloor$, and the larger
+threshold is $16L^3(1+4s/3)$. This gives the lower bound.
+Rounding $A L^3\log(2L)$ up to a power of two gives
+$s=O(\log(2L)+\log A)$, so a sufficiently large absolute $A$
+works for all $L\ge2$. At $k_*$ we have $L(k_*-1)\le W$.
+Thus~\eqref{eq:main} is $O_r((L^3\log(2L))^{6r-4})$.
+This estimates a sufficient width only.
+
 To see the issue in the last condition, two rows might agree at a
 representative of $D$ but be opposite on the rest of $D$. If they
 have opposite predominant bits, they differ on most of any $4k$
@@ -634,7 +695,8 @@ representatives from distinct fine parts. We use this observation
 only where such a conflict actually occurs.
 
 \begin{proof}
-For the empty graph take $m=0$. Otherwise write $n=|V|$ and take $p=\lceil\log_2 n\rceil$.
+At order zero take $m=0$. Otherwise write $n=|V|$ and take
+$p=\lceil\log_2 n\rceil$.
 Use levels $0,\ldots,p$ with two extra sets $A_{p+1},A_{p+2}$.
 Start with all sets except $A_0$ empty. A level is active once
 $|A_i|\ge k$. After each update close the inclusions
@@ -854,7 +916,7 @@ cost at most another $k-1$ fine parts on $D$. This proves the bound.
 \section{Accumulating resolutions}\label{sec:history}
 
 \begin{proof}[Width bound in Theorem~\ref{thm:main}]
-Fix $r\ge 1$ and put $R=3r-1$. Choose the constants
+Fix $r\ge1$ and put $R=3r-3$. Choose the constants
 from~\eqref{eq:budgets}, \eqref{eq:L}
 and~\eqref{eq:k} in this order. We may assume $|V|\ge 2$.
 Use Lemma~\ref{lem:levels} to construct the partitions
@@ -876,7 +938,8 @@ Every pair in $J_i$ has endpoints joined by a walk of length at
 most three in $H_i$.
 
 Indeed, take $\{x,y\}\in H_j$ with $j\le i$. For $j=i$ the edge
-itself suffices. Otherwise let $b=\beta_j(x,y)$. The nesting gives
+itself suffices. Otherwise let $b=\beta_j(x,y)$.
+The nesting in~\eqref{eq:nested} gives
 \begin{equation}\label{eq:contain}
  A_{i+1}\subseteq A_{j+2}\subseteq B_j .
 \end{equation}
@@ -906,13 +969,45 @@ is constant there for every vertex of the source part, since
 $P(A_{i+1})$ is coarser than $T_0(A_i)$. Including the diagonal
 is what makes this statement literal for internal cells.
 
-The first step from $x$ meets at most $W$ parts of $T_R(A_i)$
-by Proposition~\ref{prop:defaults}. In each subsequent step a whole
-part reaches at most $W$ parts one level lower, by the common list
-and the same proposition. Thus for $1\le j\le R+1=3r$ the endpoints
-of walks of length $j$ meet at most $W^j$ parts of $T_{R+1-j}(A_i)$
-and hence at most that many old parts. Adding the starting part
-gives the sum in~\eqref{eq:main}.
+\smallskip
+\noindent\emph{The last edge.}
+Using~\eqref{eq:balls} for the entire walk would pay three
+steps even for its last edge. To count parts it suffices to
+reach the part of the last vertex. Write $\widehat H_j$ for
+$H_j$ with the diagonal disagreements included, and put
+$H_{-1}=\widehat H_{-1}=\varnothing$. If
+$\{x,y\}\in J_i$, the part of $y$ in $P(A_i)$ meets
+\[
+ \widehat H_i(x)\ \cup\ \widehat H_{i-1}(x).
+\]
+For an edge of $H_i$ or $H_{i-1}$ this is immediate. Otherwise
+take $j<i-1$ with $\{x,y\}\in H_j$. Its default has reversed by
+time $i-1$. Before suppressing repetitions the history argument
+at that time gives a walk $x,z,u,y$ in $\widehat H_{i-1}$.
+The two columns $z,y$ belong to the same $P(B_j)$ part. Since
+$A_i\subseteq B_j$ by~\eqref{eq:contain} at time $i-1$, they
+also belong to the same $P(A_i)$ part. The first step counts
+even when $x=z$.
+
+Both relations have at most $W$ target parts of $T_R(A_i)$
+per row. For the older one use the refinement of $T_R(A_i)$
+by $T_R(A_{i-1})$ when $i>0$. Both have the common lists just
+proved at every level $1\le q\le R$, since the older default is
+constant on the cells of $P(A_i)$ itself.
+
+Take a nonempty walk of at most $r$ history edges and replace
+only the prefix before its last edge by current disagreements.
+The prefix now has length $j\le3r-3$. For $j>0$ the first step
+from a fixed vertex meets at most $W$ parts of $T_R(A_i)$.
+Each further step takes a whole part to at most $W$ parts one
+level lower. Thus the prefix meets at most $W^j$ endpoint parts
+of $T_{R+1-j}(A_i)$, which refines $T_1(A_i)$. From each such
+part the two lists together reach at most $2W$ old parts. For
+$j=0$ there is just one source and the same bound per source
+holds without a list argument. This is the only case for $r=1$,
+so $T_0=P$ suffices then. Adding the starting part gives
+$1+2W\sum_{j=0}^{3r-3}W^j$. This count works at any depth
+$R\ge3r-3$. We run the construction at the smallest such depth.
 
 Finally $|A_m|<k$. There are at most $L(k-1)$ old parts by
 \eqref{eq:growth}, or just one if $A_m$ is empty. Merge to one
@@ -922,15 +1017,27 @@ part, resolving every remaining pair. This also handles $m=0$.
 \section{Finding the sequence without class parameters}\label{sec:algorithm}
 
 We complete the algorithmic assertion of Theorem~\ref{thm:main}.
-Use a word RAM with $O(\log(n+2))$-bit words large enough to
-address polynomially many cells. The input is the binary adjacency
-matrix and the binary expansion of $r$ without leading zeros,
-most significant bit first.
-Return the trivial sequence for $n<2$. Otherwise accumulate the
-radius with saturation at $n$. This preserves all balls since
-shortest paths have at most $n-1$ edges. It only coarsens the
-last refinement used in~\eqref{eq:growth}, so the original $L$
-still applies. Ties throughout can be broken by vertex indices.
+Use a word RAM with $\Theta(\log(n+2))$-bit words, with an
+absolute constant large enough for all polynomial work addresses
+and the integers specified below. Reading or writing a word,
+indexing, comparisons, addition, subtraction, multiplication on
+values fitting a word, shifts and Boolean operations cost one
+operation each. The input supplies $n$ and a random-access binary
+adjacency matrix (one entry per word). The positive binary radius,
+without leading zeros, is on a separate read-only stream, most
+significant digit first, with an end delimiter. Each next symbol
+costs one operation. Inputs are promised well formed.
+
+For $n<2$ return the trivial sequence. Otherwise start at $a=0$
+and on digit $\epsilon$ replace $a$ by $\min(n,2a+\epsilon)$.
+Stop at the delimiter or as soon as $a=n$, ignoring any suffix.
+This computes $\bar r=\min(r,n)$ in $O(\log(n+2))$ operations
+without addressing the stream by its length. Use $\bar r$ in the
+construction. Within a component every shortest path has at most
+$n-1$ edges and between components the distance is infinite.
+Thus all balls agree at the two radii. The smaller depth only
+coarsens the last refinement in~\eqref{eq:growth}, so the same
+$L$ works. Break ties by indices.
 
 \paragraph{Finding a threshold.}
 Try $k=2,4,8,\ldots$ in order, restarting from scratch. In a trial
@@ -1005,11 +1112,12 @@ pairs at the end. Grouping by old cells takes quadratic time per
 level. Intermediate costs cannot increase, since the partition
 only coarsens and the resolutions stay within the target history.
 
-With $O(\log(n+2))$ trials the time on arbitrary inputs, writing
-$\bar r=\min(r,n)$, is at most
+With $O(\log(n+2))$ trials the time on arbitrary well-formed
+inputs of order $n\ge2$ is at most
 \[
- O\bigl(\log(r+2)+(\bar r+1)n^3\log^2(n+2)\bigr).
+ O\bigl((\bar r+1)n^3\log^2(n+2)\bigr).
 \]
+
 For fixed $r$ on $\cC$ there are at most $1+\log_2 k_*$ trials,
 giving the stated cubic bound. This is a bound on word operations.
 All indices and counters after reading the radius are polynomially
@@ -1018,19 +1126,275 @@ are used only in the analysis.
 
 \section{Consequences and comparisons}\label{sec:scope}
 
+\subsection{From merge sequences to weakly sparse outputs}\label{sec:forward}
+
+We first prove the two forward implications in the introduction.
+The difficulty with a transduction is that a single output edge
+may span an arbitrarily long distance in the input. We shall
+measure distances in a flip chosen for a proposed minor. In this
+metric, all output edges except those incident with a bounded
+set of vertices will be short.
+
+\paragraph{Game conventions.}
+A $k$-\emph{flip} of $G$ complements the adjacency bit on selected
+cells of a partition into at most $k$ colors, on distinct pairs.
+In the radius-$s$ game the runner chooses a vertex and the initial
+graph is $G$. Each round the flipper announces a $k$-flip of $G$.
+The runner moves at most $s$ steps in the previous graph, possibly
+staying put, and loses if isolated in the announced graph, which
+becomes the next graph. Write $\operatorname{fw}_s(G)$ for the
+least $k$ with a winning strategy for the flipper~\cite{T}.
+The toggle table is symmetric and may include internal cells.
+Both players know the current position. We minimize over positive
+palette sizes. With no initial vertex the flipper wins in zero
+rounds and we set flip-width to one. One color suffices on a
+singleton. Bounded flip-width means a uniform bound on the class
+for each fixed positive integer $s$.
+
+\paragraph{Playing a sequence backwards.}
+We prove the implication of~\cite[Theorem~1.7]{DT} in the form
+\[
+ \operatorname{fw}_s(G)\le w+2^w,\qquad w=\mw_{2s}(G),
+\]
+with the bound in Poonacha's argument~\cite{AP}. We may assume
+$|V|\ge2$. Take a sequence of radius-$2s$ width $w$ and append
+a step resolving all pairs if needed. Traverse it backwards. The invariant
+is that the runner's radius-$s$ ball in the current game graph
+is contained in the same ball in the current resolution graph.
+Initially this holds since the final resolution graph is complete.
+For a forward transition $(P,J)\to(P',J')$ and current runner
+position $v$, keep separate the at most $w$ parts of $P$ meeting
+the outer ball $\cB_{2s}(v;J')$. Among these call a part inner if
+it meets $\cB_{2s-1}(v;J')$. Group all other parts of $P$ outside
+the outer ball by their vectors of old default bits to the inner
+parts. Announce a flip on at most $w+2^w$ colors using the old
+defaults on cells incident with inner parts, leaving the other
+cells unchanged. Every edge of this flip incident with the inner
+ball belongs to $J$. The runner's next position lies within $s$
+steps of $v$ in $J'$. In any walk of length at most $s$ from
+there in the announced graph the $j$th step starts at distance
+at most $s+j-1\le2s-1$ from $v$ in $J'$, by induction since
+each step belongs to $J\subseteq J'$. This restores the invariant.
+At the initial empty resolved set the runner is isolated.
+
+\paragraph{Finding many light centers.}
+Fix $s\ge1$ and $k\ge\operatorname{fw}_s(G)$. For every
+$X\subseteq V$ and integer $1\le m<|X|$ some $k$-flip
+$H$ has more than $m$ vertices $z\in X$ satisfying
+\begin{equation}\label{eq:light}
+ |X\cap\cB_s(z;H)|\le m.
+\end{equation}
+Call these vertices light. Otherwise every possible announcement
+has at most $m$ light vertices, as does the initial graph, itself
+a legal flip. Start at a nonlight vertex of $X$. From it more
+than $m$ vertices of $X$ are available in the previous graph,
+so after each announcement the runner can move to a nonlight
+one in the new graph. Such a vertex cannot be isolated since
+$m\ge1$. This contradicts the winning strategy. This observation
+is also used in~\cite{AP}.
+
+\begin{lemma}[Locality within one marked graph]\label{lem:local}
+Fix finitely many unary predicates and a quantifier rank $q$.
+In each graph $H$ with these predicates the vertices can be
+colored with a bounded number of colors so that, for ordered pairs
+at distance greater than $6^q$, the two colors determine the
+truth of every binary formula of rank at most $q$. The number
+of colors depends only on $q$ and the vocabulary. The table of
+truth values may depend on the entire marked graph.
+\end{lemma}
+
+\begin{proof}
+Set $a=q+2$ and $d_j=6^j$. We color nonempty ordered tuples
+of length at most $a-j$ at level $j$. Repetitions are allowed.
+At level zero use their atomic diagrams, including equalities
+and marks. At level $j>0$ put $d=d_{j-1}$. Retain the previous
+color and record the set of level-$(j-1)$ colors of extensions
+by a vertex within distance $d$ of some entry.
+
+We also need to detect the existence of witnesses far from
+several tuples. For each previous singleton color choose a
+maximal subset of its vertices at pairwise distances greater
+than $2d$. Use the same choices for all tuples. If the subset
+has more than $a$ members, record that fact. Otherwise assign
+each vertex of that color to one chosen vertex at distance at
+most $2d$, possible by maximality. This gives at most $a$ indexed
+pieces of diameter at most $4d$ each. Record which pieces are
+wholly contained in the closed $d$-neighborhood of the tuple
+(the union of the balls about its entries). We use only indices
+within each color, so the number of possible records is bounded
+inductively, independently of $|H|$.
+
+We claim that for tuples of total length at most $a-j$, mutually
+at distance greater than $d_j$, the individual level-$j$ colors
+determine the rank-$j$ type of their concatenation in $H$.
+Distance between tuples means minimum distance between entries.
+The claim at zero follows since entries from different tuples
+are unequal and nonadjacent. At the next level compare two such
+lists with corresponding colors equal. A witness within distance
+$d$ of one tuple can be matched at the corresponding tuple by
+its extension record. In both lists the extended tuple remains
+farther than $d$ from every other tuple since $d_j=6d$.
+
+A witness farther than $d$ from all entries can be matched as
+a new singleton of its previous color. Indeed, if more than
+$a$ separated vertices were chosen, at most one is covered
+per entry. Otherwise each indexed piece meets the neighborhoods
+of at most one tuple, since $d+4d+d=d_j$. Hence a far vertex
+of that color exists precisely when some piece is recorded as
+wholly covered by none of the tuples. This condition is the same
+in both lists. In either case induction applies to the extended
+lists, of total length at most $a-(j-1)$, after permuting variables
+as needed. The matching works in both directions, determining
+existential formulas and their Boolean combinations. Two
+singleton tuples at level $q$ prove the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:dense}
+If $\cC$ has bounded flip-width, every weakly sparse class
+transduced by $\cC$ has bounded expansion.
+\end{proposition}
+
+\begin{proof}
+Fix a test of rank $q$, an excluded $K_{t,t}$ with $t\ge1$,
+and a depth $h\ge0$. Put $d=6^q$, $s=3(2h+1)d$, and choose
+a positive class bound $k$ on $\operatorname{fw}_s$. Let $Y$
+be a $K_{t,t}$-free output on $G\in\cC$. In any $k$-flip $H$
+of $G$, retain the test marks and record the flip colors by
+$k$ unary predicates. Recover $E_G$ on distinct vertices by
+toggling $E_H$ according to the color table, setting the diagonal
+to zero. This is quantifier-free, so Lemma~\ref{lem:local} applies
+to the translated output predicate with the same rank. There
+are at most $M$ colors prescribing adjacency in $Y$ at
+$H$-distance greater than $d$, uniformly over inputs, markings
+and flips. The prescription can be taken symmetric, with arbitrary
+symmetric values on unrealized far pairs.
+
+\smallskip
+\noindent\emph{Making the retained edges short.}
+For this flip discard all output color classes of size less than
+$2t^2+t$. For each ordered pair of large classes $C,D$, possibly
+equal, discard from $C$ every vertex having fewer than $2t$
+nonneighbors other than itself in $D$. Count in the original
+classes before any discards. There are at most $t-1$ such vertices
+per ordered pair. Indeed, $t$ of them would together exclude at
+most $2t^2$ possible neighbors in $D$, counting themselves.
+At least $t$ common neighbors would remain, disjoint from the
+first $t$ vertices, giving a forbidden biclique. Thus at most
+\[
+ m=M(2t^2+t)+M^2(t-1)
+\]
+vertices are discarded.
+
+Let $xy$ be a retained edge with $x\in C$, $y\in D$. If its
+prescription is zero, its $H$-length is at most $d$. If it is
+one, take $t$ nonneighbors of $x$ in $D$ other than $x$ and
+$t$ nonneighbors of $y$ in $C$ other than $y$, keeping the
+two sets disjoint. Each list initially has at least $2t$ choices.
+Some cross pair $u,v$ between these sets is a nonedge, by
+biclique exclusion. All three nonedges $xu,uv,vy$ have
+prescription one and distinct ends. Each spans distance at most
+$d$ in $H$. Thus every retained edge spans distance at most $3d$,
+even though $u,v$ may have been discarded.
+
+\smallskip
+\noindent\emph{Applying the game to a minor.}
+Suppose a nonempty depth-$h$ minor of $Y$ has minimum degree
+greater than $2m$. Fix its branch model and take one internal
+radius-$h$ center per branch set to obtain $X$, with $|X|>m$.
+Choose one flip by~\eqref{eq:light} and make the discards above
+for this flip. At most $m$ branch sets are touched, by disjointness.
+One of the more than $m$ light centers is therefore in an untouched
+branch set, with more than $m$ untouched neighbors in the minor.
+Their centers can each be reached along at most $2h+1$ retained
+edges of $Y$, hence within $H$-distance $s$. This contradicts
+lightness. Every subgraph of a depth-$h$ minor is again such a
+minor. Repeatedly deleting a vertex of degree at most $2m$ gives
+a bound of $2m|V(F)|$ on the number of edges of any such
+minor $F$, hence average degree at most $4m$. All constants were fixed by the class, test, $t$ and $h$.
+\end{proof}
+
+Together with the star models after Theorem~\ref{thm:main} and
+the construction in Sections~\ref{sec:count}--\ref{sec:algorithm},
+this proves the three-way equivalence in the introduction.
+
 \subsection{Which density and trace tests suffice?}
 
 The prescription to test a sparse property on weakly sparse
 transductions comes from Gajarsk\'y, Pilipczuk and
 Toru\'nczyk~\cite[\S~7]{GPT}, whose general framework allows
 copying. We use the convention of~\cite{DT}. Theorem~\ref{thm:main}
-gives $(3)\Rightarrow(1)$ of~\cite[Conjecture~1.17]{DT}, and hence
-also the implication $(3)\Rightarrow(2)$ asked for in
-\cite[Conjecture~11.4]{T}. On weakly sparse inputs the equivalence
-of bounded expansion and bounded merge-width is already known
-\cite[Corollary~1.8]{DT}, \cite[Theorem~1.3]{DDMPT}. On general
-inputs a width bound on each weakly sparse image alone does not
-supply a merge sequence on the original vertices.
+gives the implication from the dense condition to bounded
+merge-width, and hence to bounded flip-width. On weakly sparse
+inputs the equivalence of bounded expansion and bounded merge-width
+was already known~\cite[Corollary~1.8]{DT}, \cite[Theorem~1.3]{DDMPT}.
+A sequence on a selected output need not itself be a sequence on
+the original graph. Theorem~\ref{thm:main} constructs a sequence
+on the original vertex set from the class hypothesis.
+
+To use ordinary density we must first remove four-cycles. Merely
+taking the subdivision will not work, since its average degree
+is less than four whenever it is nonempty. Recovering the whole
+base could give a clique. We give the qualitative subgraph
+argument needed here, a result of K\"uhn and Osthus~\cite{KO}.
+See also Montgomery, Pokrovskiy and Sudakov~\cite{MPS}.
+
+\begin{lemma}\label{lem:sparse}
+For each integer $a\ge2$, every graph of sufficiently large
+average degree contains a $C_4$-free subgraph of average degree
+at least $a$.
+\end{lemma}
+
+\begin{proof}
+Choose a prime $p\ge a$ and put
+\[
+ t=p^2,\qquad u=2a,\qquad
+ D_i=(2u)^{t-i}\max\{4u^2,t\}\quad(0\le i\le t).
+\]
+A graph of average degree at least $4D_0$ has a bipartite
+subgraph of minimum degree at least $D_0$. Indeed a random cut
+keeps half the edges in expectation, so some cut on $n$ vertices
+has at least $nD_0$ edges. Deleting vertices of degree below
+$D_0$ cannot remove all vertices, by counting deleted edges.
+
+Start with the larger shore $A$ and the other shore $B$.
+At step $i$ keep $|A|\ge|B|$, with $A$ nonempty. Every vertex of
+$A$ has at least $D_i$ neighbors in $B$ and is adjacent to all
+$i$ previously selected vertices on the original second shore
+outside $B$. For $i<t$ fix $D_i$ neighbors $S_x\subseteq B$ of
+each $x\in A$. Process $A$ in order, choosing $u$ members of
+$S_x$ if possible so that no two have been chosen together before.
+If at least half the vertices succeed, keep just the chosen stars.
+Two stars share at most one leaf, so there is no four-cycle, and
+the average degree is at least $u|A|/(|A|+|B|)\ge a$.
+
+Otherwise let $Q$ be the graph on $B$ of all pairs used together
+in this step. For each failed $x$, the final $Q[S_x]$ has no
+independent $u$-set. At least $D_i/2$ vertices there have degree
+at least $D_i/(2u)=D_{i+1}$. Indeed, among $D_i/2$ vertices of
+smaller degree we could greedily choose $u$ independent ones.
+Each choice removes at most $D_{i+1}$ candidates, counting the
+chosen vertex, and $uD_{i+1}=D_i/2$.
+For $y\in B$ let $A_y$ consist of the failed $x$ for which $y$
+is such a high-degree member of $S_x$, and let $B_y=N_Q(y)$.
+Then
+\[
+ \sum_y |A_y|>|A|D_i/4,\qquad
+ \sum_y |B_y|=2|E(Q)|\le u(u-1)|A|.
+\]
+Since $D_i\ge4u^2$, some $y$ satisfies $|A_y|>|B_y|$. Each
+$x\in A_y$ is adjacent to $y$ and to at least $D_{i+1}$ members
+of $B_y$, namely the neighbors of $y$ in $Q[S_x]$. Pass to
+$A_y,B_y$ and select $y$. This preserves the invariant, since
+$B_y\subseteq B\setminus\{y\}$.
+
+After $t$ such steps, $|A|\ge|B|\ge D_t\ge t$. The selected
+vertices and any $t$ members of $A$ give a $K_{t,t}$. Index each
+shore by $\mathbb F_p^2$ and keep $(s,c)(x,y)$ exactly when
+$y=sx+c$. Each line has $p$ points and through each point there
+is one line per slope. Distinct lines share at most one point,
+since a nonzero linear polynomial over a field has at most one
+root. This gives a $C_4$-free graph of average degree $p\ge a$.
+\end{proof}
 
 \begin{corollary}\label{cor:tests}
 For a class of finite simple graphs the following are equivalent.
@@ -1044,35 +1408,38 @@ For a class of finite simple graphs the following are equivalent.
 \end{corollary}
 
 \begin{proof}
-For $1\Rightarrow2$ use preservation under transductions
-\cite[Corollary~1.13]{DT} and the radius-two neighborhood bound
-of Bonamy and Geniet~\cite[Theorem~1.5]{BG}. Their count excludes
-rows in the column set $A$. Including them adds at most $|A|$.
+For $1\Rightarrow3$, Section~\ref{sec:forward} gives the dense
+condition. Apply it to the star models after Theorem~\ref{thm:main}.
+At depth zero the same condition applied to the $K_{2,2}$-free
+outputs of each test gives $1\Rightarrow4$.
 For $2\Rightarrow3$ take the branch vertices in $\subd(F)$ as
 columns. For nonempty $F$ each edge gives a distinct two-element
 trace there. The empty case is immediate. Section~\ref{sec:count}
 proves $3\Rightarrow2$ directly, while Theorem~\ref{thm:main}
 proves $3\Rightarrow1$.
 
-The known implication from bounded merge-width to the dense
-analogue gives $1\Rightarrow4$. For $4\Rightarrow3$ use the theorem
-of K\"uhn and Osthus~\cite{KO} that graphs of unbounded average
-degree contain $C_4$-free subgraphs of unbounded average degree.
-See also~\cite[Theorem~1.1]{MPS}. If the bases $F$ of one test
-violated~\eqref{eq:subdivision}, choose such subgraphs of these
-bases. Mark their vertex sets among the branch vertices and mark
-just the subdivision vertices of their edges. Join two chosen
-branch vertices when they have a marked common neighbor in the
-subdivision. Substituting the original test formula and quantifying
-over the marked witnesses gives one fixed test on the original
-graphs. Its chosen outputs contradict 4.
+For $4\Rightarrow3$, suppose one test violates~\eqref{eq:subdivision}.
+Its bases have unbounded average degree. By Lemma~\ref{lem:sparse}
+we can select $C_4$-free subgraphs of those bases with unbounded
+average degree. Let $R(x,y)$ denote the original symmetric output
+predicate. Add a mark $B$ for the selected branch vertices and
+a mark $I$ for precisely the subdivision vertices of the selected
+edges. On domain $B$ use
+\[
+ x\ne y\ \land\ B(x)\land B(y)\land
+ \exists z\,\bigl(I(z)\land R(x,z)\land R(y,z)\bigr).
+\]
+All three vertices belong to the original output by the role
+marks. Quantifiers inside $R$ still range over the entire marked
+input. Each selected witness has exactly its two ends among the
+branches, so this recovers the selected subgraph exactly. This
+one fixed test, independent of all parameters of the lemma, gives
+$K_{2,2}$-free outputs of unbounded average degree, contradicting 4.
 \end{proof}
 
-This settles~\cite[Conjecture~1.7]{BG}.
-The last condition requires only ordinary density and one excluded
-biclique. The price is the use of a subgraph theorem in the
-reduction. The explicit bounds in Theorem~\ref{thm:main} bypass
-that reduction.
+Items~1 and~2 of Corollary~\ref{cor:tests} give the characterization
+in~\cite[Conjecture~1.7]{BG} for the tests defined here. The explicit bounds in
+Theorem~\ref{thm:main} bypass Lemma~\ref{lem:sparse}.
 
 \paragraph{Where the linear estimate enters.}
 For monadically stable classes the characterization by inherent
@@ -1085,21 +1452,21 @@ transductions with finitely many tagged copies. Their proof uses a
 multiscale estimate for the number of distinct \emph{columns}
 within row blocks and a descent on Hamming graphs.
 
-The overlap extends to the trace conclusion under our hypothesis.
-Indeed, to bound size-two traces with copies, fix the tag of the row
-witness and project the marked columns to their original vertices.
-Keep one witness per distinct size-two trace. Those whose original
-vertex is a column projection cost at most the number of columns.
-Pairs projecting to one vertex cost only a constant per projection.
-For the others retain one witness per unordered pair of distinct
-projections, losing at most a constant factor depending on the
-number of tags. The incidence with these two projections is a
-fixed formula on the original graph. One expands quantifiers over
-the finitely many tags and uses a mark per tag for the selected
-columns. Thus~\eqref{eq:subdivision} bounds the pair count needed
-in~\cite{SB}. Our proof of the trace conclusion is independent of
-that argument. It counts distinct \emph{rows} within each key by
-a single deletion inequality and gives explicit test budgets.
+There is a direct extension of our trace bound to a fixed finite
+number of tagged copies. Fix the row tag and split a nonempty
+column set $A$ by column tag. Expand each quantifier over the
+finitely many possible tags, using a unary mark on the original
+graph for each tag-specific marking. Equality of copies means
+equality of tags and original vertices. Each tagged column set
+now gives a fixed binary formula on original vertices. On its
+projected columns mark one representative row per distinct trace,
+using agreement on those columns to define the map to the
+representative. By Section~\ref{sec:count} each map has range
+$O(|A|+1)$. Combine two maps by Lemma~\ref{lem:maps}, mark one
+row per joint value and repeat. A fixed number of combinations
+still gives $O(|A|+1)$ joint traces. Sum over the row tags.
+This observation concerns traces only. The class equivalences
+above use tests without copying.
 The additional step from linear growth to a bounded-width sequence
 is the content of Sections~\ref{sec:levels}--\ref{sec:algorithm}.
 
@@ -1123,9 +1490,10 @@ coordinate to define the next groups of smaller dimension.
 In Lemma~\ref{lem:groups} the fraction lost when selecting a
 coordinate depends only on the dimension. An adjustable threshold
 then bounds the charge for new keys by $\rho b/(2t)$ on $b$
-remaining columns. The coefficient is fixed before the graph is
-chosen. This is why summing the deletion losses introduces no
-factor depending on the number of columns.
+remaining columns. The multiplier $1/(2t)$ of $\rho b$ is fixed
+before the graph is chosen. The maximum $\rho$ is taken on that
+graph alone. This permits absorption after summing the losses,
+with no factor depending on the number of columns.
 
 \paragraph{Relation to the game proof.}
 Poonacha~\cite{AP} obtains linear growth of enriched partitions
@@ -1158,35 +1526,16 @@ uses the flip-game deletion argument of~\cite{AP}. To control the
 particular hierarchy $T_q$ we track the diameters of its parts
 in a flip. Only a bounded number of parts can have large diameter.
 
-A $k$-\emph{flip} of $G$ complements the adjacency bit on selected
-cells of a partition into at most $k$ colors, on distinct pairs.
-In the radius-$s$ game the runner chooses a vertex and the initial
-graph is $G$. Each round the flipper announces a $k$-flip of $G$.
-The runner moves at most $s$ steps in the previous graph, possibly
-staying put, and loses if isolated in the announced graph, which
-becomes the next graph. Write $\operatorname{fw}_s(G)$ for the
-least $k$ with a winning strategy for the flipper~\cite{T}.
-
 \begin{corollary}\label{cor:radius}
-Put $s_r=2^{3r+2}-6$. For fixed $r\ge1$ the algorithm of
+Put $s_r=2^{3r}-6$. For fixed $r\ge1$ the algorithm of
 Theorem~\ref{thm:main} gives radius-$r$ width bounded by a function
 of $r$ and $\operatorname{fw}_{s_r}(G)$ alone. It is also bounded
 by a function of $r$ and $\mw_{2s_r}(G)$ alone.
 \end{corollary}
 
 \begin{proof}
-Fix $k\ge1$ bounding $\operatorname{fw}_{s_r}(G)$. We first
-record a consequence of the game. If $|X|>m\ge1$, some $k$-flip
-$H$ has more than $m$ vertices $z\in X$ with
-\begin{equation}\label{eq:light}
- |X\cap\cB_{s_r}(z;H)|\le m .
-\end{equation}
-Otherwise in each flip at most $m$ vertices of $X$ satisfy this
-inequality. This includes the initial graph. Start at a vertex of
-$X$ violating it. At every turn more than $m$ vertices of $X$ are
-available, so the runner can keep violating it in the new graph
-and avoid capture. This proves~\eqref{eq:light} in the form needed
-here.
+Fix $k\ge1$ bounding $\operatorname{fw}_{s_r}(G)$. Recall the
+light-center property~\eqref{eq:light} with $s=s_r$.
 
 \smallskip
 \noindent\emph{Deleting a column.}
@@ -1237,14 +1586,14 @@ of $z$ the entry is prescribed by the flip colors of $x,z$.
 The two estimates give linear growth and at most $2k^2$ parts of
 diameter greater than $D_0=4$.
 
-Inductively suppose at most $b_q$ parts of $T_q(A)$ have diameter
-greater than $D_q$ in any $k$-flip, with $b_q$ depending only on
+Inductively suppose at most $v_q$ parts of $T_q(A)$ have diameter
+greater than $D_q$ in any $k$-flip, with $v_q$ depending only on
 $k,q$. Use one fixed column $z$ per part $U$ of $T_q(A)$,
 independently of the flip. The entry in row $x$ records membership
 in $U$ and the set of bits occurring from $x$ to $U$. Its alphabet
 has size at most six and the word partition is $T_{q+1}(A)$.
 For a given flip, append to each row color its entries on the at
-most $b_q$ exceptional parts, giving these columns individual colors.
+most $v_q$ exceptional parts, giving these columns individual colors.
 For each other $U$ give its column the set of flip colors present
 in $U$. Outside the closed one-neighborhood of $U$ in $H$, the
 entry is prescribed by the colors. Indeed, the membership flag
@@ -1253,47 +1602,31 @@ neighborhood has diameter at most $D_q+2$ and lies within
 distance $D_q+1$ of $z$. For an exceptional column the prescription
 works everywhere. Thus the two estimates apply with
 \[
- m=\max\{k6^{b_q},b_q+2^k\},\qquad d=D_q+1,\qquad D=D_q+2 .
+ m=\max\{k6^{v_q},v_q+2^k\},\qquad d=D_q+1,\qquad D=D_q+2 .
 \]
 We obtain a linear bound in $|T_q(A)|$ and may take
-$b_{q+1}=2m^2$ and $D_{q+1}=2D_q+4$. Since $D_q=2^{q+3}-4$,
-the largest radius used through $R=3r-1$ is
-$2(D_{R-1}+1)=s_r$. This proves~\eqref{eq:growth} with $L$ depending
-only on $k,r$, which suffices for the first assertion.
-
-For completeness, the second assertion follows by the local flip
-construction of~\cite[Theorem~1.7]{DT}. We give the argument
-with the $w+2^w$ bound of~\cite{AP}, distinguishing two balls
-for use in Section~\ref{sec:rounds}.
-Given a sequence of radius-$2s$ width $w$, append a step resolving
-all pairs and assume $w\ge1$. Traverse it backwards. The invariant
-is that the runner's radius-$s$ ball in the current game graph
-is contained in the same ball in the current resolution graph.
-Initially this holds since the final resolution graph is complete.
-For a forward transition $(P,J)\to(P',J')$ and current runner
-position $v$, keep separate the at most $w$ parts of $P$ meeting
-the outer ball $\cB_{2s}(v;J')$. Among these call a part inner if
-it meets $\cB_{2s-1}(v;J')$. Group all other parts of $P$ outside
-the outer ball by their vectors of old default bits to the inner
-parts. Announce a flip on at most $w+2^w$ colors using the old
-defaults on cells incident with inner parts, leaving the other
-cells unchanged. Every edge of this flip incident with the inner
-ball belongs to $J$. The runner's next position lies within $s$
-steps of $v$ in $J'$. In any walk of length at most $s$ from
-there in the announced graph the $j$th step starts at distance
-at most $s+j-1\le2s-1$ from $v$ in $J'$, by induction since
-each step belongs to $J\subseteq J'$. This restores the invariant.
-At the initial empty resolved set the runner is isolated.
-Taking $s=s_r$ proves the result.
+$v_{q+1}=2m^2$ and $D_{q+1}=2D_q+4$. Since $D_q=2^{q+3}-4$,
+the largest radius needed through $R=3r-3$ is $2$ when $R=0$
+and $2(D_{R-1}+1)=2^{R+3}-6$ otherwise. These are precisely
+$s_r$ in both cases. In particular, for $r=1$ only the initial
+word count is needed. For clarity, letting $m_q$ denote the
+displayed maximum at level $q$, one may take
+\[
+ L=(2k+1)4^k\prod_{q=0}^{R-1}(2m_q+1)6^{m_q},\qquad v_0=2k^2
+\]
+in this diameter recurrence, with empty product one. This
+proves~\eqref{eq:growth} and hence the first assertion. For the
+second use $\operatorname{fw}_{s_r}\le w+2^w$ from
+Section~\ref{sec:forward} with $w=\mw_{2s_r}(G)$.
 \end{proof}
 
 Drabik et al.~\cite[Theorem~1.4]{DDGNPT} bound the output width
 in terms of $\mw_{734r}(G)$ in time $2^n n^{O(1)}$. Our algorithm
 is polynomial for fixed $r$, with a comparison radius growing
 exponentially in $r$. Neither guarantee bounds the output by a
-function of $\mw_r(G)$ at the same radius. The hardness statement
-in~\cite[Theorem~F]{Gap} concerns that latter guarantee and is
-used only for comparison.
+function of $\mw_r(G)$ at the same radius.
+The fixed-radius hardness claim in~\cite[Theorem~F]{Gap}
+is mentioned only for comparison. We prove no hardness result.
 
 \paragraph{Combining the levels.}
 Dreier, M\"ahlmann and Toru\'nczyk~\cite[\S~2]{DreierMT} use
@@ -1331,84 +1664,288 @@ $b\ge2$ and every $G\in\cC$ on $n\ge2$ vertices the following hold.
 \begin{enumerate}
 \item There is a merge sequence ending with all pairs resolved,
       with at most $1+\lceil\log_b n\rceil$ transitions and
-      radius-$r$ width $O_{\cC,r}(b^{6r})$.
+      radius-$r$ width $O_{\cC,r}(b^{3r-2})$. Given also $b$ in
+      binary, a deterministic algorithm constructs it in
+      $O_{\cC,r}(n^3+\log(b+2))$ word operations.
 \item The flipper can win the radius-$r$ game in at most
       $1+\lceil\log_b n\rceil$ rounds with
-      $O_{\cC,r}(b^{12r})$ colors.
+      $O_{\cC,r}(b^{2r-1})$ colors.
 \end{enumerate}
-For either resource bound $K$ above a class- and radius-dependent
-constant, the worst-case number of steps is therefore
-$O_{\cC,r}(1+\log n/\log K)$. Half-graphs require this order of
-growth for each resource.
+For either budget $K$ above a class- and radius-dependent constant,
+the worst-case number of steps is $O_{\cC,r}(1+\log n/\log K)$.
+The class of half-graphs requires this order for each resource.
 \end{theorem}
 
+The two changes in the construction address different costs.
+The number of coarse parts split by a row need only be bounded
+in terms of the class and radius. The number of fine parts
+allowed on the minority side will grow with $b$. To keep the
+sample size bounded while this second threshold grows, we first
+select a short list on which every required difference still has
+positive density. This makes a bounded search sufficient.
+
 \begin{proof}
-Fix $L$ as in~\eqref{eq:growth}, using~\eqref{eq:subdivision}
-and Proposition~\ref{prop:linear}. We first remove the logarithm
-in the sample size when $k$ grows.
+By Section~\ref{sec:forward} and the star models we
+have~\eqref{eq:subdivision}, so Section~\ref{sec:count} and
+Proposition~\ref{prop:linear} apply. Fix $L$ in~\eqref{eq:growth}.
+For $b\ge n$ resolve all pairs and merge in one transition, or
+flip to the empty graph with singleton colors in one round.
+Both resources are at most $n\le b$. We can detect this case
+by the same saturated reading as for $r$, on a separate stream
+for $b$. Assume henceforth that $2\le b<n$.
 
 \smallskip
-\noindent\emph{A constant sample.}
-A double-sampling argument of Haussler and Welzl~\cite{HW}
-gives a hitting set of size at most $h=h(L)$ in rule 3.
-Here are the details. Choose an integer $h\ge32$ such that
-$2(2Lh)^2 2^{-h/8}<1$. Take two independent lists of $h$
-uniform draws from $Z$ with replacement. If the first misses
-one of the required differences, fix such a difference using
-only that list. The number of hits in the second list has mean
-$\mu\ge h/4$ and variance at most $\mu$. With probability at
-least $1-4/\mu\ge1/2$ it is at least $h/8$.
+\noindent\emph{Two thresholds.}
+Write $b^+$ for the least power of two at least $b$. Try
+$\ell=2,4,8,\ldots$ with $k=b^+\ell$. Use $\ell$ for rule 1 of
+Lemma~\ref{lem:levels} and $k$ for activation, supports, large
+parts, batches and the potential. Use the size abort of
+Section~\ref{sec:algorithm} and require an inactive level and
+$b|A_{i+1}|\le |A_i|$ at every active level for acceptance.
+At $k>n$ the trial accepts immediately. Rule 3 will still hit
+all required differences, with a uniform sample cap $h'=h'(L)$
+proved below.
 
-Equivalently, randomly split the $2h$ draws into equal halves.
-Conditional on the draws there are at most $(2Lh)^2$ traces of
-differences on their positions by~\eqref{eq:growth}, even with
-repetitions. For each trace with at least $h/8$ positions, the
-probability that they all go to the second half is at most
-$2^{-h/8}$. The union bound and the preceding conditional
-probability show that the first list fails with probability
-less than one. A successful list yields a hitting set by discarding repetitions.
-
-\smallskip
-\noindent\emph{Faster shrinkage.}
-Use $h$ in place of $s$ in $C$ in~\eqref{eq:k}. Nothing else in
-Lemma~\ref{lem:levels} uses how the sample was found. Its proof
-gives $a_{i+1}\le(2HC/k)a_i$. Require $k\ge2HCb$ as well, so
-a power of two $k=O_L(b)$ suffices. The first inactive level
-occurs by $\lceil\log_b n\rceil$, and the final merge adds one
-transition. Now use~\eqref{eq:main}.
-
-For fixed $b$ one can still construct such a sequence in
-$O_{\cC,r,b}(n^3)$ time without knowing $L$. Require shrinkage
-by a factor of $b$ for acceptance. At each sample, in addition
-to the greedy choice, try the first $2^b$ subsets of $Z$ in
-order of increasing size, or all subsets if fewer. Use a shortest
-successful choice found. At the sufficient threshold $k=O_L(b)$
-just specified, the number of subsets of size at most $h$ is at
-most $(4k+1)^h$. For all sufficiently large $b$ in terms of $L$
-this is at most $2^b$. Thus that trial succeeds, unless a smaller
-one has already succeeded. For the finitely many smaller $b$, the
-greedy bound still works with $s$ as in~\eqref{eq:k} and the
-additional inequality $k\ge2HCb$. The resulting thresholds are
-bounded in terms of $L$ alone in this range. Testing each candidate
-costs $O(kn^2)$, so the time analysis for fixed $b$ is unchanged
-up to a factor depending on $b$. This variant permits exponential
-dependence on $b$. Section~\ref{sec:algorithm} itself uses only
-the greedy choice.
+With $C=(1+4h'/3)L$ and $H=2L$, only the charge for rule 1 changes
+in the insertion count. Each such insertion increases the coarse
+part count by at least $\ell$, so
+\[
+ b_i\le a_{i+2}+Ca_i/k+Lb_i/\ell .
+\]
+For $\ell\ge2L$ the same absorption gives~\eqref{eq:back},
+including the case $b_i=0$. For $k\ge4H^2C$ the backward induction
+gives $a_{i+1}\le(2HC/k)a_i$. Thus the first power
+$\ell\ge\max\{2L,4H^2C,2HC\}$ suffices for every $b$, since
+$k\ge2HCb$. This full run cannot abort, by the geometric size
+sum. An earlier successful trial also has the structural
+properties with its actual thresholds. Hence $\ell=O_L(1)$
+and $k=O_L(b)$ at acceptance.
 
 \smallskip
-\noindent\emph{Game rounds.}
-Apply the first assertion at radius $2r$. In the reverse game
-construction, the last step resolving all pairs is already included.
-Moreover, for $u$ separate inner parts, choose one representative
-in the inner ball from each. No vertex outside the outer ball
-can form a pair in $J$ with such a representative. The vectors
-used to group the remaining vertices are therefore actual adjacency
-traces on the representatives. There are at most $Lu$ such vectors
-by~\eqref{eq:growth}, with $L$ chosen for radius $2r$. Thus width
-$w$ costs at most $(1+L)w$ colors. This proves the second assertion.
-For either resource, take $b=\lfloor K^{1/(24r)}\rfloor$. For
-large enough $K$ even the second bound is at most $K$, and
-$\log b$ is of order $\log K$.
+\noindent\emph{A deterministic short list.}
+Let $N$ be the number of distinct target differences on the $4k$
+points of a batch. Each has size at least $k$. For $N=0$ take
+the empty sample. Otherwise let $m_0$ be the least power of two
+at least $256\lceil\log_2(N+1)\rceil$. If $m_0>4k$, use the
+original greedy sample. Otherwise partition the points in index
+order into $m_0$ equal blocks, possible since $k$ is a power of
+two. A block is good for a target if the target has density at
+least $1/8$ there. The fraction $f$ of good blocks satisfies
+$1/4\le f+(1-f)/8$, so $f\ge1/7$.
+
+Choose one point in each block in order. For each target let
+$u$ count hits already obtained in good blocks only and $v$
+count its remaining good blocks. Maintain the sum over targets
+of $2^{-u}(15/16)^v$. At a good block a uniform choice multiplies
+the hit factor in expectation by at most $1-(1/8)/2=15/16$,
+while removing one factor $15/16$. For other targets the term
+does not change. Choose a point minimizing the new sum. At the
+end the sum is at most
+\[
+ N(15/16)^{m_0/8}<N2^{-m_0/128}<2^{-m_0/256},
+\]
+since $(15/16)^{16}<1/2$ and $N+1\le2^{m_0/256}$.
+Each target therefore has more than $m_0/256$ hits on the list.
+
+Try at most $\lfloor k/m_0\rfloor$ subsets of the list, by
+increasing size and then lexicographically, including the empty
+subset. Stop at the first hitting set. If the search fails,
+use the original greedy sample on all $4k$ points.
+
+\smallskip
+\noindent\emph{Why a constant sample suffices.}
+We give the double-sampling argument of Haussler and
+Welzl~\cite{HW} for this list. Fix an integer $h\ge2048$ so
+large that $2(2Lh)^2 2^{-h/512}<1$. Draw two independent lists
+of $h$ uniform points with replacement from the short list.
+If the first misses a target, fix one such target using only
+that list. Its hit count in the second has mean $\mu\ge h/256$
+and variance at most $\mu$. With probability at least
+$1-4/\mu\ge1/2$ there are at least $h/512$ hits, by Chebyshev's
+inequality.
+
+Equivalently split the pooled $2h$ draws uniformly into equal
+halves. Conditional on the pool, there are at most $(2Lh)^2$
+target patterns on its positions by~\eqref{eq:growth}, since
+each pattern is the difference of two row traces, even with
+repetitions. For any $j\ge h/512$ specified positions the
+probability of putting them all in the second half is zero if
+$j>h$ and otherwise at most $2^{-j}$, by exposing them in turn.
+A union bound gives first-list failure probability at most
+$2(2Lh)^2 2^{-h/512}<1$. Discarding repetitions in a successful
+list gives a hitting set of size at most $h$.
+
+Since $N\le(4kL)^2$, we have $m_0=O_L(\log(k+1))$.
+For all sufficiently large $k$ in terms of $L$,
+\[
+ m_0\le4k,\qquad (m_0+1)^h\le\lfloor k/m_0\rfloor .
+\]
+The second inequality follows since $(\log(k+1))^{h+1}=o(k)$.
+Padding an ordered subset with a dummy symbol shows that the
+left side bounds the number of subsets of size at most $h$.
+Thus the search succeeds by size $h$. For the finitely many
+smaller $k$ use the trivial cap $4k$. This proves the uniform
+bound $h'(L)$ used above without supplying it to the algorithm.
+
+\smallskip
+\noindent\emph{Cost of finding the samples.}
+There are at most $n^2$ targets. At a block, compute the total
+weight if all targets miss, then accumulate the savings from
+each possible choice using incidences with good targets. Computing
+goodness flags, these scans and the $m_0N$ weight updates take
+$O(kN)$ operations. Scale weights by $16^{m_0}$. Since
+$u+v\le m_0$, the scaled weights are integers at most $16^{m_0}$
+and sums are at most $N16^{m_0}$. They fit in words of
+$O(\log(n+2))$ bits with an absolute constant, as
+$m_0<512\lceil\log_2(N+1)\rceil$. Precompute the table for
+$u+v\le m_0$ in $O(m_0^2)$ operations by shifts and multiplication
+by $15$. To obtain the next weight in $v$ first divide by $16$,
+which is exact on this range before the increment.
+Testing one candidate and generating its successor by explicit
+lists costs $O(m_0(N+1))$. The cap on candidates therefore gives
+$O(k(N+1))$ total. Including the table, differences and greedy
+fallback, one sample costs $O(kn^2)$, since $m_0\le4k\le n$
+when the table is used.
+
+At the start of the last sample of any trial, before applying
+its update, the sizes sum to at most $2n$. Count its newly
+started batch as live. The prefix batch bound gives at most
+\[
+ \frac{4}{3k}\sum_{i\ \mathrm{active}}|T_R(A_i)|
+ \le \frac{8Ln}{3k}
+\]
+samples, including one that might cause an abort. Thus sampling
+costs $O_L(n^3)$ per trial. The other costs are as in
+Section~\ref{sec:algorithm}, and the number of trials is bounded
+in terms of $L$ alone. This gives the claimed time uniformly in
+$b$. For $b<n$ the initial $k$ is less than $4n$, and a doubling
+after a rejection has $k\le2n$, so the trial parameters fit the
+same RAM model. Without a class promise, $k>n$ still terminates the search
+and the original $O(n(p+1)/k)$ bound on samples per trial applies.
+
+\smallskip
+\noindent\emph{Sequence width.}
+The only use of the split threshold in
+Proposition~\ref{prop:defaults} is the number of contributing
+coarse parts per row. Hence the new branching bound is
+\[
+ W'=(\ell-1)(4k-1)=O_L(b).
+\]
+The last-edge argument gives a width bound of
+\[
+ \max\left\{L(k-1),\,1+2W'\sum_{j=0}^{3r-3}(W')^j\right\}
+ =O_{\cC,r}(b^{3r-2}).
+\]
+By shrinkage $a_i\le n/b^i$ and $k\ge2$,
+so the first inactive level occurs by $\lceil\log_b n\rceil$.
+The terminal merge adds one transition.
+
+\smallskip
+\noindent\emph{From sequences to strategies.}
+The reverse construction at sequence radius $2r$ gives
+$O_{\cC,r}(b^{6r-2})$ colors in the same number of rounds.
+Indeed, take a representative in the inner ball for each of the
+$u\ge1$ inner parts. No vertex outside the outer ball can be
+paired in $J$ with any representative, since $J\subseteq J'$.
+The grouping vectors are actual adjacency traces on these
+representatives. Thus the cost is at most $w+Lu\le(1+L)w$
+for width $w$ and $L$ chosen for radius $2r$.
+
+We obtain the sharper palette by playing directly on the
+landmarks for radius $r$. A game move only needs to control
+the next ball. It need not preserve earlier resolutions.
+For active $i$ use symmetric defaults $\gamma_i$ on $P(A_{i+1})$
+as in Proposition~\ref{prop:defaults}, keeping the purity and
+large-side rules and using zero in the remaining small cells.
+Write $\Gamma_i$ for the graph of disagreements. The bound $W'$
+on fine parts per row still holds, even counting diagonal
+disagreements, since the count on small sides used only their
+size. Put $\gamma_{-1}=E$ and $\Gamma_{-1}=\varnothing$.
+
+\smallskip
+\noindent\emph{Grouping by default vectors.}
+For $i\ge0$ write $S=A_{i+1}$, $B=B_i$. On any $u\ge1$
+specified parts $U$ of $P(S)$ we claim that the vectors
+$(\gamma_i(x_U,y))_U$, for fixed $x_U\in U$ and varying $y$,
+have only $O_{\cC,r}(u)$ values. Call a target part $D$ of
+$P(B)$ exceptional if some $x_U$ splits it. There are at most
+$(\ell-1)u$ exceptional targets. Elsewhere each vector is the
+ordinary trace on the $x_U$, by purity.
+
+For each distinct coarse source $C$ containing one of these $U$,
+use its chosen representative $c_C\in S$. For $y$ in an exceptional
+$D$ record $D$, its trace on the $c_C$, and the set of $c_C$
+for which $y$ splits $C$. These joint records have linear count.
+Indeed, mark the rows in exceptional targets and a representative
+of each such $D$. The target key is definable by $\theta_0$ for
+$B$. Apply~\eqref{eq:global} with this key and adjacency on the
+marked columns $c_C$. Mark one row per resulting joint value.
+This gives a new key recognized by target equality and agreement
+on the marked columns. Apply~\eqref{eq:global} again, with this key
+and the fixed formula asserting occurrence of both bits on the
+$\theta_0$-class of a column. Both global trace counts are linear
+by Section~\ref{sec:count}. All formulas have fixed vocabularies,
+since a single mark names a whole transversal.
+
+For $y\in Z\in P(S)$ also specify the source parts $C$ on which
+$Z$ contains no pure column. This is a subset of the parts split
+by $y$, so costs at most $2^{\ell-1}$ choices per record, bounded
+in terms of $L$. These data determine the vector. If $U$ has a
+pure row on $D$, its bit is fixed by $U,D$. Otherwise, if $Z$
+has a pure column on $C$, its bit equals $E(c_C,y)$ since $Z$
+agrees at $c_C$. In the remaining cases the choice depends only
+on $C,D$. This proves the claim. At index $-1$ the analogous
+bound on singleton parts follows from ordinary traces.
+
+\smallskip
+\noindent\emph{Playing the game.}
+Suppress counting loops throughout play. In reverse order keep
+the runner's radius-$r$ ball in the current game graph inside
+its ball in $\Gamma_i$. For the terminal merge announce
+$\Gamma_{m-1}$ using the parts of $P(A_m)$ as colors and the
+table $\gamma_{m-1}$. There are at most $L(k-1)$ colors, or one
+if $A_m$ is empty. When $m=0$ these are singleton colors and
+the announcement is the empty graph. This initializes the
+invariant after any first move.
+
+For $i=m-1,\ldots,0$ at position $v$, keep separate all parts
+of $P(A_i)$ meeting
+\[
+ \bigcup_{z\in\cB_r(v;\Gamma_i)}\cB_{r-1}(z;\Gamma_{i-1}).
+\]
+Their number $u$ satisfies
+\[
+ 1\le u\le \sum_{a=0}^{r}\sum_{c=0}^{r-1}(W')^{a+c}
+           =O_{\cC,r}(b^{2r-1}).
+\]
+Indeed a walk counted here uses $a$ steps in $\Gamma_i$ followed
+by $c$ in $\Gamma_{i-1}$. Both defaults are constant on cells of
+$P(A_i)$ and for $i>0$ the older fine partition refines
+$T_R(A_i)$. Thus both relations, with counting loops restored,
+have the common lists from Section~\ref{sec:history}. The first
+step meets at most $W'$ fine parts, and $R=3r-3\ge2r-2$ suffices
+for all subsequent steps. The zero-length walk costs one part.
+
+Group all remaining parts by their $\gamma_{i-1}$ vectors to
+the separate parts. Toggle by $\gamma_{i-1}$ on every cell
+incident with a separate part and leave all other cells unchanged.
+The grouping makes the toggle constant on every color pair.
+By the vector bound this flip uses $O_{\cC,r}(u)$ colors. The runner moves to some
+$z\in\cB_r(v;\Gamma_i)$. Every walk of length at most $r$ from
+$z$ in the announcement stays within $\Gamma_{i-1}$ edge by edge.
+Indeed, after at most $r-1$ such steps its current part is separate,
+so its next edge is a disagreement. This restores the invariant.
+At index $-1$ it forces isolation. There were at most $m+1$
+announcements.
+
+\smallskip
+\noindent\emph{Budgets.}
+For an upper bound $C_* b^\alpha$ on either resource take
+$b=\lfloor(K/C_*)^{1/\alpha}\rfloor$. Above a constant depending
+only on the class and radius this is at least two, costs at most
+$K$ and satisfies $\log b=\Theta_r(\log K)$. This gives the
+claimed length bounds. The strategy bound counts rounds and
+colors, without requiring the algorithm to print a tree of plays.
 
 \smallskip
 \noindent\emph{Lower bounds.}
@@ -1443,6 +1980,10 @@ Thus for $m\ge2$ at least $\log_{2K+1}m$ transitions and more
 than $\lfloor\log_{3K}m\rfloor$ rounds are needed. With $n=2m$
 these give the claimed order for $K\ge2$, including the trivial
 one-step lower bound. Both arguments use only radius one.
+For odd orders one may add an isolated vertex and keep it
+separate until the end. Restriction cannot increase merge cost,
+and the runner can stay on the original shores. The lower bounds
+concern length and do not determine the best powers of $b$.
 \end{proof}
 
 Dreier and Toru\'nczyk~\cite[Remark~7.13]{DT} obtain a strategy
@@ -1568,6 +2109,18 @@ pair sets and dropping empty parts, cannot increase the cost. On
 the four-vertex path every two vertices differ at some other
 vertex, so even the first merge there costs at least two.
 
+This first-merge calculation also shows why a class decider
+cannot in general give a uniform computable bound on $\mw_1$,
+even under~\eqref{eq:subdivision}. In the halting example of
+Section~\ref{sec:budgets}, replace the exceptional graph by the
+graph on $\mathbb F_2^{T+2}$ with distinct vertices adjacent if
+their dot product is one. Its order again exceeds $T$. Two
+distinct rows of the dot-product matrix differ on half the
+columns, since their difference is a nonzero linear functional.
+Ignoring the two centers leaves at least $2^{T+1}-2$ differences,
+so the first merge costs at least $2^T$. A uniform bound would
+again decide halting.
+
 \subsection{Scope of the finite checks}
 
 The companion program \texttt{verify.py} compares unrestricted
@@ -1577,38 +2130,37 @@ three. On three coordinates it tests the unit-edge, selection
 and dimension estimates, and truncated deletion (threshold two
 for pairs of groups). It checks the three-step rule by independent reachability on every
 binary four-by-four matrix, for the maximal agreement groups of
-each pair of representatives. It also replays small landmark constructions,
-including threshold failures and the five-vertex reversal in
-Section~\ref{sec:examples}. It tests the reconstruction of common
-words on a six-vertex path and the two one-step lower-bound arguments
-on the half-graph with four vertices per shore.
-The tree family is proved analytically. These are finite checks.
-The width and running-time bounds
-come from the proofs. The program favors direct enumeration over
-the data structures used for the time analysis.
+each pair of representatives. For all labeled graphs through
+order five at radii one and two, it calls the construction and,
+at orders at least two, replays the part labels and newly resolved
+pairs through the final all-pairs merge. Other examples test the
+three-step reversal, split and support thresholds, batch expiry
+and the two disagreement graphs used for game moves. It checks
+the common-word argument on a six-vertex path and both one-step
+lower bounds on a half-graph with four vertices per shore.
+
+Additional tests compare locality colors with extension types on
+small marked graphs, examine the discards and short paths in
+selected outputs, and test the star selection, descent and affine
+incidences of Lemma~\ref{lem:sparse}. They also check the integer
+weights, hit counts, search cap and fallback of the short-list
+construction. The program uses direct enumeration. The general
+claims, the tree family and the word-operation bounds are proved
+analytically.
 
 \section*{Formalization}
 
-The Lean 4 development covers the eleven numbered results from
-Theorem~\ref{thm:main} through Theorem~\ref{thm:rounds} and 35 groups
-of claims in the text. It uses finite first-order formulas on marked
-graphs and tests exact induced subdivisions on selected vertices,
-without copying. It proves the forward implications and the
-equivalences in Corollary~\ref{cor:tests} directly.
-
-For the construction, Lean traces the bounded-word program from
-the adjacency matrix and binary radius to the output sequence.
-The bounds for sampling and bucket preparation have coefficients
-$10000$ and $12000$. The coefficient of $n^3$ depends on the class
-and radius. The finite checks in \texttt{verify.py} are separate.
+The authors report a separate Lean 4 development for earlier
+statements on noncopying tests, with a separate trace claim for
+tagged copies. No Lean sources or correspondence between declarations
+and the present statements accompany this text. We make no formal
+verification claim for the proofs or the word-RAM accounting here.
+The finite checks in \texttt{verify.py} do not check Lean declarations
+or execute a bounded-word implementation.
 
 \section*{Author contributions and use of AI}
 
-Qian Peng and Peiwei Wu conceived the research program, shaped
-the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope,
-and take responsibility for the content of the paper.
-AI assistants (Antigravity and Codex) contributed to proof exploration,
-verification scripting, Lean 4 formalization, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \raggedright

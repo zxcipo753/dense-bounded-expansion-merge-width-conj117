@@ -2,7 +2,7 @@
   "title": "A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "A class of finite simple graphs has bounded merge-width if and only if, for every fixed first-order transduction without copying, the graphs whose once-subdivisions occur as outputs have bounded average degree. This proves implication (3) to (1) of Conjecture 1.17 of Dreier and Toruńczyk. For each fixed radius, a uniform deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from an adjacency matrix. The proof uses grouped trace counts and simultaneous landmark sets.\n\nThe Lean 4 companion merge-width-lean4-e2e-v104.tar.gz covers the eleven numbered results and 35 groups of claims in the text. It proves the equivalences for first-order tests without copying and bounds the number of bounded-word instructions needed to construct a merge sequence from the adjacency matrix and binary radius. The finite examples checked by verify.py are separate.",
+  "description": "A graph class has bounded merge-width exactly when the bases of the once-subdivisions produced by each fixed first-order transduction without copying have bounded average degree. We prove the equivalence with bounded flip-width, bounded expansion of every weakly sparse transduced class, and linear neighborhood complexity in every transduction image. It also suffices to bound the average degree of the outputs containing no four-cycle. For every fixed positive radius, a deterministic algorithm constructs bounded-width merge sequences on the class in cubic time from the adjacency matrix and radius.\n\nThe proof now derives shallow-minor bounds directly from the flip game and gives a four-cycle-free subgraph construction for the ordinary-density criterion. Counting the last edge of a walk separately reduces the required refinement depth to 3r − 3. For each integer b ≥ 2, at most 1 + ⌈log_b n⌉ simultaneous transitions suffice with width O(b^(3r−2)), or the same number of rounds with O(b^(2r−1)) colors in the radius-r flip game. The constants depend only on the class and radius. Deterministic sampling keeps the sequence construction cubic for variable shrinkage factors after reading the input.",
   "keywords": [
     "structural graph theory",
     "merge-width",

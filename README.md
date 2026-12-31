@@ -1,73 +1,68 @@
 # A Density Characterization of Bounded Merge-Width and a Cubic-Time Construction
 
 **Qian Peng and Peiwei Wu**  
-December 30, 2026 · [Zenodo collection](https://doi.org/10.5281/zenodo.25786679) · [Manuscript source](main.tex) · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
+December 30, 2026 · [Zenodo collection](https://doi.org/10.5281/zenodo.25786679) · [Manuscript](main.tex) · [Repository](https://github.com/zxcipo753/dense-bounded-expansion-merge-width-conj117)
 
 Correspondence goes to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
 
-The [earlier public version (1.0.1)](https://doi.org/10.5281/zenodo.25788096) appeared under the title *Bounded Merge-Width from Depth-One Density Bounds on Once-Subdivided Outputs of First-Order Transductions*.
-
 ## Result
 
-For every fixed first-order transduction without copying, consider all graphs $F$ whose once-subdivisions occur as outputs. Bounded average degree of these graphs, with a separate bound for each transduction, characterizes bounded merge-width. The reverse direction from density proves implication $(3)\Rightarrow(1)$ in [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). The condition follows by taking just the once-subdivided outputs in the weakly sparse image criterion and looking at their depth-one minors.
+Fix a first-order transduction without copying. Look at all graphs $F$ whose entire once-subdivisions occur as outputs, up to isomorphism, including isolated vertices. The class has bounded merge-width exactly when these bases have bounded average degree for each fixed test. The bound can depend on the test.
 
-[Theorem 1](main.tex) gives a deterministic construction. For each fixed integer $r\ge1$ and each class $\mathcal C$ satisfying the condition, the algorithm takes $O_{\mathcal C,r}(n^3)$ word operations on an adjacency matrix and returns a merge sequence of radius-$r$ width $O_{\mathcal C,r}(1)$. It takes only the graph and $r$ as input. On a single graph, the output width is bounded in terms of $r$ and the flip-width at radius $2^{3r+2}-6$. The comparison uses a larger radius than the output.
+Theorem 1 constructs a merge sequence from this condition. Section 7 proves the equivalence with bounded flip-width and with bounded expansion of every weakly sparse transduced class, as asked in [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). Corollary 1 also gives two equivalent criteria.
 
-For a translinear class the previous [Theorem 9.2](https://arxiv.org/abs/2611.06804v1) gave width $O_{\mathcal C,r}(\log^{12r+4} n)$. Section 7 discusses the related [linear trace argument](https://github.com/Dugongue/MathProofs/tree/main/SeeseBalance) and the [public proof relating the flip game and merge-width](https://lefttosolve.com/p/arxiv-2502.18065). The density-to-sequence proof in Sections 1–6 includes the combinatorial estimates it uses.
+- Every test image has linear neighborhood complexity.
+- For each test, its outputs containing no four-cycle have bounded average degree.
 
-## Lean 4 companion
+All implications are proved in [the manuscript](main.tex). In the forward direction a locality argument on a chosen flip bounds distances along output edges after discarding a bounded number of vertices. Applying this to a fixed shallow-minor model bounds its average degree. For the ordinary-density criterion a selection of stars either gives a four-cycle-free subgraph directly or yields a biclique supporting affine point-line incidences. Two unary marks recover the selected subgraph by a single fixed test.
 
-The companion to version 1.0.4 is `merge-width-lean4-e2e-v104.tar.gz`. It covers the eleven numbered results and 35 groups of mathematical claims. The development uses finite first-order formulas, arbitrary unary markings and exact induced subdivisions on selected vertices. It proves the class equivalences for tests without copying. A separate trace bound handles finitely many tagged copies.
+## Construction
 
-The ordinary word-RAM program starts with the graph order, adjacency matrix and a positive binary radius. Its output records the new part labels and newly resolved pairs. The sampling and bucket preparation bounds have respective coefficients 10,000 and 12,000. The full bound is $9+c n^3$ instructions with $c$ fixed before the input graph for each class and radius. See `SCOPE.md` for the statement correspondence and `ACCOUNTING.md` for the machine model.
+The algorithm takes the graph order, a random-access adjacency matrix, and a positive binary radius $r$ on a most-significant-digit-first stream without leading zeros. It stops reading at the delimiter or on reaching $n$. The word RAM uses $\Theta(\log(n+2))$-bit words with a sufficiently large fixed constant. For each fixed $r$ the construction takes $O_{\mathcal C,r}(n^3)$ word operations on a class satisfying the density condition. It requires no class membership test, density caps or game strategy.
 
-For a read-only check, extract the archive into a clean directory named `bundle` alongside this manuscript directory (`upstream`). The regression check also needs the separate reference library in a sibling directory named `stage1_seed`. From `bundle`, run
+A transition counts the old parts reached in the new resolved graph, including the starting part. Any number of parts may merge simultaneously. The output records new part labels and newly resolved unordered pairs. Graphs of order zero or one have the trivial sequence of width one.
 
-~~~sh
-shasum -a 256 -c SHA256SUMS
-python3 -IB -W error scope_audit.py ../upstream/main.tex
-python3 -O -IB -W error scope_audit.py ../upstream/main.tex
-python3 -IB -W error regression.py ../stage1_seed
-python3 -O -IB -W error regression.py ../stage1_seed
-~~~
-
-The scope check verifies file integrity and the index of statements. The regression check compares the earlier sources and declaration transcripts. The finite checks below use assertions and require ordinary Python execution.
-
-## Construction and bounds
-
-The grouped projection proof now deletes one column at a time. Landmark samples are selected greedily. Each past resolution is witnessed by at most three current disagreements, replacing the earlier bound of fifteen. The width estimate is
+The main algorithm uses greedy samples. The hierarchy has depth $R=3r-3$, so at radius one it uses only the initial partition. For the constants $L,k$ in Sections 2 and 3, set $W=(k-1)(4k-1)$. The width bound is
 
 $$
-\max\left\{L(k-1),\ \sum_{j=0}^{3r}\big((k-1)(4k-1)\big)^j\right\}.
+\max\left\{L(k-1),\ 1+2W\sum_{j=0}^{3r-3}W^j\right\}.
 $$
 
-Sections 2 and 3 define the constants $L$ and $k$. Section 6 gives the algorithm and its cost. Section 7 adds a characterization by the average degree of $K_{2,2}$-free outputs, the single-graph guarantee, and a trade-off between the number of steps and the resources allowed.
+The proof replaces a history edge by at most three current disagreements. On the last edge only the destination part matters, so the current and previous disagreement lists suffice. For a single graph, Corollary 2 bounds the output width in terms of $r$ and flip-width at radius $s_r=2^{3r}-6$, or merge-width at radius $2s_r$. These are larger-radius comparisons.
 
-For a sufficiently large width budget $K$, the construction takes $O_{\mathcal C,r}(1+\log n/\log K)$ simultaneous transitions. The same order holds for the number of rounds of the radius-$r$ flip game with $K$ colors, using the construction at radius $2r$. Half-graphs give matching lower bounds in order of growth. One transition can merge arbitrarily many parts, so the extra valency bound in [short merge-width](https://arxiv.org/abs/2602.23867v1) remains a separate issue.
+## Fewer transitions and rounds
 
-More precisely, $1+\lceil\log_b n\rceil$ steps suffice with width $O_{\mathcal C,r}(b^{6r})$ or palette size $O_{\mathcal C,r}(b^{12r})$. The faster-shrinkage variant tries up to $2^b$ additional candidate samples per sampling step. Its construction time is cubic for fixed $b$ on the class. The main algorithm uses only the greedy sample.
+For integers $b,n\ge2$ the following bounds each allow at most $1+\lceil\log_b n\rceil$ steps. The constants depend only on the class and the positive radius.
 
-## Finite checks
+| Construction | Resource |
+| --- | --- |
+| Simultaneous merge sequence | Width $O_{\mathcal C,r}(b^{3r-2})$ |
+| Reversing a sequence built at radius $2r$ | $O_{\mathcal C,r}(b^{6r-2})$ colors |
+| Direct flip-game strategy | $O_{\mathcal C,r}(b^{2r-1})$ colors |
 
-Run [verify.py](verify.py) from this directory with Python 3.8 or later, assertions enabled, and the standard library.
+Theorem 2 separates the split threshold from the support threshold. It constructs a short list by minimizing an integer-weighted sum, tests at most $\lfloor k/m_0\rfloor$ subsets of a list of length $m_0$, and falls back to greedy sampling if necessary. With $b$ on a separate binary stream the sequence construction costs $O_{\mathcal C,r}(n^3+\log(b+2))$ word operations. The game bound concerns a strategy and counts announcements along a play.
+
+Half-graphs give matching orders of growth for the number of steps at sufficiently large fixed budgets. The optimal powers of $b$ and a bound on the number of old parts merged into each new part are separate questions.
+
+## Finite verification
+
+Run [verify.py](verify.py) with Python 3.8 or later and the standard library, with assertions enabled.
 
 ~~~sh
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -IB -W error verify.py
+python3 -I -B -W error verify.py
 ~~~
 
-A successful run ends with `PASS all finite controls`. The program uses direct enumeration and a fixed seed for sampled graphs.
+A successful run ends with `PASS all finite controls`. The checks include the following.
 
-- The unrestricted merge search and the binary search with minimal repairs agree on every labeled four-vertex graph at radii one through three. At each radius, 52 graphs have width one and 12 have width two. An independent width-one test agrees with the search.
-- The projection checks use all families on three coordinates and all ordered pairs of such families at truncation threshold two. For binary four-by-four matrices the script tests the default choice by separate reachability calculations for the maximal agreement groups.
-- Small landmark instances exercise failed trials, support counts, greedy samples, batch expiry, diagonal disagreements and the reversal example of Section 8. The script tries the construction on all labeled graphs through five vertices at radii one and two.
-- The final checks include equal-word reconstruction on a six-vertex path and the one-step half-graph arguments on four vertices per shore. The game test uses one and two colors.
+- On all 64 labeled graphs of order four and radii one through three, unrestricted strict coarsenings and binary merges with minimal repairs yield the same optimum. Each radius has 52 graphs of width one and 12 of width two.
+- The projection checks cover all 256 families on three coordinates and all ordered pairs of such families at truncation threshold two. The rectangle checks use independent reachability for every binary four-by-four matrix and the maximal agreement groups of each representative pair.
+- The trial driver runs on all labeled graphs through order five at radii one and two. It returns immediately below order two. For accepted nontrivial inputs it decodes part labels and pair increments from scratch, tests unresolved cells and transition costs, and checks the terminal all-pairs merge. Further examples exercise separate thresholds, aborts, batch expiry, reversals and the two disagreement lists.
+- For small marked graphs, locality colors are compared with full extension types at ranks one and two. Finite flip games check the light-center count. Selected four-cycle-free outputs exercise vertex discards, three-step detours and depth-one branch paths.
+- The sparsification checks include small cuts, both outcomes of a star-selection step, the affine construction for primes 2, 3, 5 and 7, and decoding marked subgraphs of the complete graph on four vertices.
+- The sampler checks scaled integer weights, good-block hits, candidate limits and both fallback cases. The game checks reconstruct grouping vectors, build local announcements and test the next-ball inclusion. The path and half-graph controls test the common-word count and the two lower-bound arguments.
 
-The script does not implement the optimized data structures of Section 6. The general statements, running time and tree example are proved analytically.
+These are finite tests of the arguments. The script uses direct enumeration and does not implement the optimized RAM data structures or certify the asymptotic bounds. The tree family is treated analytically. The authors report a separate Lean 4 development for earlier statements. No Lean archive, statement correspondence or instruction-count certificate is bundled or verified here.
 
 ## Citation and license
 
-[CITATION.cff](CITATION.cff) contains the software citation and a preferred preprint citation. The [archive metadata](.zenodo.json) describes the manuscript. The license is [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
-
-## Author contributions and use of AI
-
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
+[CITATION.cff](CITATION.cff) gives the software citation and preferred preprint citation. The [deposit metadata](.zenodo.json) describes the manuscript. The work is licensed under [Creative Commons Attribution 4.0 International](LICENSE).
