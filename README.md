@@ -9,7 +9,7 @@ Correspondence goes to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
 
 Fix a first-order transduction without copying. Look at all graphs $F$ whose entire once-subdivisions occur as outputs, up to isomorphism, including isolated vertices. The class has bounded merge-width exactly when these bases have bounded average degree for each fixed test. The bound can depend on the test.
 
-Theorem 1 constructs a merge sequence from this condition. Section 7 proves the equivalence with bounded flip-width and with bounded expansion of every weakly sparse transduced class, as asked in [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). Corollary 1 also gives two equivalent criteria.
+Theorem 1 constructs a merge sequence from this condition. Section 8 proves the equivalence with bounded flip-width and with bounded expansion of every weakly sparse transduced class, as asked in [Conjecture 1.17 of Dreier and Toruńczyk](https://arxiv.org/abs/2502.18065v2). Corollary 1 also gives two equivalent criteria.
 
 - Every test image has linear neighborhood complexity.
 - For each test, its outputs containing no four-cycle have bounded average degree.
@@ -22,7 +22,7 @@ The algorithm takes the graph order, a random-access adjacency matrix, and a pos
 
 A transition counts the old parts reached in the new resolved graph, including the starting part. Any number of parts may merge simultaneously. The output records new part labels and newly resolved unordered pairs. Graphs of order zero or one have the trivial sequence of width one.
 
-The main algorithm uses greedy samples. The hierarchy has depth $R=3r-3$, so at radius one it uses only the initial partition. For the constants $L,k$ in Sections 2 and 3, set $W=(k-1)(4k-1)$. The width bound is
+The main algorithm uses greedy samples. The hierarchy has depth $R=3r-3$, so at radius one it uses only the initial partition. For the constants $L,k$ in Sections 3 and 4, set $W=(k-1)(4k-1)$. The width bound is
 
 $$
 \max\left\{L(k-1),\ 1+2W\sum_{j=0}^{3r-3}W^j\right\}.
@@ -42,7 +42,7 @@ For integers $b,n\ge2$ the following bounds each allow at most $1+\lceil\log_b n
 
 Theorem 2 separates the split threshold from the support threshold. It constructs a short list by minimizing an integer-weighted sum, tests at most $\lfloor k/m_0\rfloor$ subsets of a list of length $m_0$, and falls back to greedy sampling if necessary. With $b$ on a separate binary stream the sequence construction costs $O_{\mathcal C,r}(n^3+\log(b+2))$ word operations. The game bound concerns a strategy and counts announcements along a play.
 
-Half-graphs give matching orders of growth for the number of steps at sufficiently large fixed budgets. The optimal powers of $b$ and a bound on the number of old parts merged into each new part are separate questions.
+Half-graphs give matching orders of growth for the number of steps at sufficiently large fixed budgets. The optimal powers of $b$ at larger radii and a bound on the number of old parts merged into each new part are separate questions.
 
 ## Finite verification
 
@@ -77,4 +77,8 @@ Running `bash replay.sh` inside a working copy reproduces a full Lean 4.35.0 ker
 
 ## Citation and license
 
-[CITATION.cff](CITATION.cff) gives the software citation and preferred preprint citation. The [deposit metadata](.zenodo.json) describes the manuscript. The work is licensed under [Creative Commons Attribution 4.0 International](LICENSE).
+[CITATION.cff](CITATION.cff) gives the software citation and preferred preprint citation. The work is licensed under [Creative Commons Attribution 4.0 International](LICENSE).
+
+## AI Disclosure
+
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
